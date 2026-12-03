@@ -1,6 +1,6 @@
-import { AppBar, Box, Button, Chip, Container, CssBaseline, Paper, Stack, ThemeProvider, Typography, createTheme } from '@mui/material'
+import { AppBar, Box, Button, Chip, Container, CssBaseline, Stack, ThemeProvider, Typography, createTheme } from '@mui/material'
 import LibraryMusicOutlinedIcon from '@mui/icons-material/LibraryMusicOutlined'
-import SearchIcon from '@mui/icons-material/Search'
+import Catalog from './CatalogView'
 import ShieldOutlinedIcon from '@mui/icons-material/ShieldOutlined'
 
 const theme = createTheme({ palette: { primary: { main: '#405b48' }, background: { default: '#f8f7f2', paper: '#fffefa' }, text: { primary: '#1e2922', secondary: '#5b675f' } }, typography: { fontFamily: 'system-ui, sans-serif', h2: { fontWeight: 700, letterSpacing: '-.045em' } }, shape: { borderRadius: 12 } })
@@ -19,10 +19,7 @@ function PublicHome() {
         <Typography variant="h2" component="h1" sx={{ fontSize: { xs: '2.8rem', sm: '4.3rem' }, lineHeight: 1.09 }}>Find your next{' '}<br /><Box component="span" sx={{ color: 'primary.main' }}>song to play.</Box></Typography>
         <Typography variant="h6" color="text.secondary" sx={{ maxWidth: 550, mt: 3, lineHeight: 1.6, fontWeight: 400 }}>A thoughtfully curated collection of Tamil song chords, made for musicians everywhere.</Typography>
       </Box>
-      <Paper variant="outlined" sx={{ p: { xs: 3, sm: 5 }, mb: 10, borderColor: '#dce3da' }}><Stack direction={{ xs: 'column', sm: 'row' }} sx={{ alignItems: { sm: "center" } }} spacing={2.5}>
-        <Box sx={{ p: 1.5, bgcolor: '#edf2eb', borderRadius: 2, display: 'flex' }}><SearchIcon color="primary" /></Box>
-        <Box><Typography variant="h6" sx={{ fontWeight: 700 }}>The collection is taking shape</Typography><Typography color="text.secondary">Search and published chord sheets are coming in a future update.</Typography></Box>
-      </Stack></Paper>
+      <Catalog />
       <Typography component="footer" color="text.secondary" variant="body2" sx={{ pb: 4 }}>Tamil Chord Atlas · Built for the music community</Typography>
     </Container>
   </>

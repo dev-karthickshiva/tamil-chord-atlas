@@ -7,7 +7,7 @@ describe('application access', () => {
   it('shows the public homepage without signing in', () => {
     render(<App />)
     expect(screen.getByRole('heading', { name: /find your next song to play/i })).toBeInTheDocument()
-    expect(screen.getByText(/collection is taking shape/i)).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: /explore the collection/i })).toBeInTheDocument()
   })
   it('does not expose admin tools without authorization', () => {
     window.history.pushState({}, '', '/admin/import')

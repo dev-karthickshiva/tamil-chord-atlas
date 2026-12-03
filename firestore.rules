@@ -1,8 +1,14 @@
-// Bootstrap model: no client-accessible collections exist yet.
-// Deny all reads and writes until catalog and admin workflows are implemented.
+// Public projection: publishedSongs/{id} contains only reviewed, publicly
+// displayable fields, including status='published', title, aliases, film,
+// composer, singers and vocalCategory. Drafts, rights notes and evidence jobs
+// must never be copied into this collection. Writes use trusted server SDKs.
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
+    match /publishedSongs/{songId} {
+      allow read: if resource.data.status == 'published';
+      allow write: if false;
+    }
     match /{document=**} {
       allow read, write: if false;
     }

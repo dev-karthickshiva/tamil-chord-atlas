@@ -16,6 +16,6 @@ npm run build
 npm run test:rules
 ```
 
-Firebase project: `tamil-chord-atlas`; web app registered. Database provisioning and provider setup must be confirmed before use. `firebase.json` configures local Hosting, Authentication, and Firestore emulators; the rules currently deny every client operation. The app does not yet connect to Firebase. Do not deploy until rules and admin authorization are implemented and reviewed.
+Firebase project: `tamil-chord-atlas`; web app registered. The default Firestore database is provisioned in Mumbai (`asia-south1`), Standard edition. Google sign-in configuration is pending. `firebase.json` configures local Hosting, Authentication, and Firestore emulators; the rules currently deny every client operation. The app does not yet connect to Firebase. Do not deploy until rules and admin authorization are implemented and reviewed.
 
-See [the PRD](docs/PRD.md) and [proposed backlog](docs/BACKLOG.md). Never commit secrets, credentials, copyrighted lyrics, or source content without permission. Sample content must be original and synthetic.
+See [the PRD](docs/PRD.md), [proposed backlog](docs/BACKLOG.md), and [Jira project](https://karthickshiva.atlassian.net/jira/software/projects/TCA/boards/1). Never commit secrets, credentials, copyrighted lyrics, or source content without permission. Sample content must be original and synthetic.

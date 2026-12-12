@@ -44,6 +44,6 @@ const lines = computed(() => parseSheet(props.content).map(line => line.map(part
 .sheet-content { overflow-wrap: anywhere; }
 .sheet-line { min-height: 2em; white-space: pre-wrap; line-height: 2; }
 .sheet-line strong { color: #914d34; }
-:global([data-theme='dark']) .sheet-line strong { color: #e1a487; }
-:global([data-theme='dark']) .sheet-controls, :global([data-theme='dark']) .control-group button { border-color: #405344; }
+:global([data-theme='dark'] .sheet-line strong) { color: #e1a487; }
+:global([data-theme='dark'] .sheet-controls), :global([data-theme='dark'] .control-group button) { border-color: #405344; }
 </style>

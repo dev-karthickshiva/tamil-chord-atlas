@@ -2,7 +2,7 @@ rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
     // songs/{id}: owner-editable version-1 inline chord sheet; public read.
-    // Required strings: title (1..150), tamilTitle/film/composer (0..150),
+    // Required strings: title (1..150), film/composer (0..150),
     // key (0..20), content (1..40000), format ('inline-chords').
     // version: 1; submittedBy: authenticated UID; submittedAt: server time.
     function isAuthenticated() { return request.auth != null; }
@@ -10,12 +10,11 @@ service cloud.firestore {
       return data[field] is string && data[field].size() <= maximum;
     }
     function isValidSong(data) {
-      return data.keys().hasAll(['version', 'title', 'tamilTitle', 'film', 'composer', 'key', 'format', 'content', 'submittedBy', 'submittedAt'])
-        && data.keys().hasOnly(['version', 'title', 'tamilTitle', 'film', 'composer', 'key', 'format', 'content', 'submittedBy', 'submittedAt'])
+      return data.keys().hasAll(['version', 'title', 'film', 'composer', 'key', 'format', 'content', 'submittedBy', 'submittedAt'])
+        && data.keys().hasOnly(['version', 'title', 'film', 'composer', 'key', 'format', 'content', 'submittedBy', 'submittedAt'])
         && data.version == 1
         && data.format == 'inline-chords'
         && validString(data, 'title', 150) && data.title.matches('.*\\S.*')
-        && validString(data, 'tamilTitle', 150)
         && validString(data, 'film', 150)
         && validString(data, 'composer', 150)
         && validString(data, 'key', 20)

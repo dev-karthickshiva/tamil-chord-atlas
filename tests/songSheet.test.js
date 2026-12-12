@@ -1,7 +1,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { makeSheet, parseSheet } from '../src/songSheet.js'
-const details = { title: ' Song ', tamilTitle: 'தமிழ்', film: '', composer: '', key: '' }
+const details = { title: ' Song ', film: '', composer: '', key: '' }
 test('normalizes sheets while preserving Tamil, spacing and verses', () => {
   const sheet = makeSheet(details, '[Am]தமிழ்\r\n\r\n[C]Music  ')
   assert.equal(sheet.title, 'Song')

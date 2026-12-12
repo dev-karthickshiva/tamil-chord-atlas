@@ -14,7 +14,6 @@ const props = defineProps({
 const emit = defineEmits(['submit', 'dirty'])
 const fields = [
   { name: 'title', label: 'Song title', placeholder: 'Mazhaiyin Osai', required: true },
-  { name: 'tamilTitle', label: 'Tamil title', placeholder: 'மழையின் ஓசை' },
   { name: 'film', label: 'Film or album' },
   { name: 'composer', label: 'Composer' },
   { name: 'key', label: 'Key', placeholder: 'Am' },

@@ -10,7 +10,7 @@ before(async () => {
   } })
 })
 after(async () => environment?.cleanup())
-const sheet = () => ({ version: 1, title: 'தமிழ்', tamilTitle: '', film: '', composer: '', key: 'Am',
+const sheet = () => ({ version: 1, title: 'தமிழ்', film: '', composer: '', key: 'Am',
   format: 'inline-chords', content: '[Am]தமிழ்\n\n[C]Music', submittedBy: 'member', submittedAt: serverTimestamp() })
 test('public catalog reads and authenticated creates; owner can edit after save', async () => {
   const db = environment.authenticatedContext('member').firestore('catalog')
@@ -26,7 +26,7 @@ test('rejects identity spoofing, invalid fields and forged timestamps', async ()
   const db = environment.authenticatedContext('member').firestore('catalog')
   const cases = [ { submittedBy: 'other' }, { submittedAt: Timestamp.fromMillis(0) }, { title: ' ' },
     { content: '[Am]\n[C]' }, { content: 'lyrics' }, { content: '[C]' + 'x'.repeat(40000) },
-    { key: 'a'.repeat(21) }, { version: 2 }, { format: 'html' }, { email: 'private@example.com' }, { film: 42 } ]
+    { key: 'a'.repeat(21) }, { version: 2 }, { format: 'html' }, { tamilTitle: 'தமிழ்' }, { email: 'private@example.com' }, { film: 42 } ]
   for (const [index, change] of cases.entries()) {
     await assertFails(setDoc(doc(db, 'songs', 'invalid-' + index), { ...sheet(), ...change }))
   }

@@ -3,11 +3,10 @@
   "title": "Tamil Chords Atlas song sheet",
   "type": "object",
   "additionalProperties": false,
-  "required": ["version", "title", "tamilTitle", "film", "composer", "key", "format", "content"],
+  "required": ["version", "title", "film", "composer", "key", "format", "content"],
   "properties": {
     "version": { "const": 1 },
     "title": { "type": "string", "maxLength": 150, "pattern": "\\S" },
-    "tamilTitle": { "type": "string", "maxLength": 150 },
     "film": { "type": "string", "maxLength": 150 },
     "composer": { "type": "string", "maxLength": 150 },
     "key": { "type": "string", "maxLength": 20 },

@@ -34,7 +34,7 @@ watch([() => props.user?.uid, attempt], ([uid], previous, onCleanup) => {
 }, { immediate: true })
 const visibleSongs = computed(() => {
   const term = search.value.trim().toLocaleLowerCase()
-  return songs.value.filter(song => [song.title, song.tamilTitle, song.film, song.composer, song.key]
+  return songs.value.filter(song => [song.title, song.film, song.composer, song.key]
     .some(value => value.toLocaleLowerCase().includes(term)))
 })
 const dateLabel = value => value?.toDate ? value.toDate().toLocaleDateString(undefined, { dateStyle: 'medium' }) : 'Pending'
@@ -55,7 +55,7 @@ const dateLabel = value => value?.toDate ? value.toDate().toLocaleDateString(und
       <div v-else-if="!visibleSongs.length" class="empty-state"><h3>No songs found</h3><button @click="search = ''">Clear search</button></div>
       <ul v-else class="submission-list">
         <li v-for="song in visibleSongs" :key="song.id" class="submission-row">
-          <div class="submission-info"><h2>{{ song.title }} <span>{{ song.tamilTitle }}</span></h2><p>{{ [song.film, song.composer].filter(Boolean).join(' · ') }}</p><p><span v-if="song.key">Key of {{ song.key }} · </span>Submitted {{ dateLabel(song.submittedAt) }}</p></div>
+          <div class="submission-info"><h2>{{ song.title }}</h2><p>{{ [song.film, song.composer].filter(Boolean).join(' · ') }}</p><p><span v-if="song.key">Key of {{ song.key }} · </span>Submitted {{ dateLabel(song.submittedAt) }}</p></div>
           <a class="edit-link" :href="`#edit/${song.id}`" :aria-label="`Edit ${song.title}`">Edit <ArrowUpRight :size="16" aria-hidden="true" /></a>
         </li>
       </ul>

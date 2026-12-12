@@ -23,7 +23,7 @@ try {
   const urls = [origin + '/']
   for (const song of songs) {
     const path = songPath(song.id)
-    const name = html([song.title, song.tamilTitle].filter(Boolean).join(' · '))
+    const name = html(song.title)
     const details = html([song.film, song.composer, song.key].filter(Boolean).join(' · '))
     links.push(`<li><a href="${path}">${name}</a> ${details}</li>`)
     urls.push(origin + path)

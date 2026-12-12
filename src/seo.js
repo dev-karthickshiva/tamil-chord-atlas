@@ -4,7 +4,7 @@ export const escapeHtml = value => String(value).replaceAll('&', '&amp;').replac
   .replaceAll('>', '&gt;').replaceAll('"', '&quot;')
 
 export function metadata(song) {
-  const name = song ? [song.title, song.tamilTitle].filter(Boolean).join(' · ') : 'Tamil Song Chords & Lyrics'
+  const name = song ? song.title : 'Tamil Song Chords & Lyrics'
   const title = `${name}${song ? ' Chords & Lyrics' : ''} | Tamil Chords Atlas`
   const description = song
     ? [`Play ${name} with chords and lyrics.`, song.film, song.composer, song.key && `Key of ${song.key}`].filter(Boolean).join(' · ')
@@ -14,7 +14,7 @@ export function metadata(song) {
     '@context': 'https://schema.org', '@type': song ? 'WebPage' : 'CollectionPage',
     name: title, description, url,
     ...(song && { about: { '@type': 'MusicComposition', name: song.title,
-      alternateName: song.tamilTitle || undefined, musicalKey: song.key || undefined,
+      musicalKey: song.key || undefined,
       composer: song.composer ? { '@type': 'Person', name: song.composer } : undefined } }),
   }
   return { title, description, url, schema }

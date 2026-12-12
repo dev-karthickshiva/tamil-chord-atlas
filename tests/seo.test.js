@@ -1,0 +1,21 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import { headHtml, metadata, origin, songPath } from '../src/seo.js'
+
+test('catalog and song use distinct canonical URLs and matching schema', () => {
+  const song = { id: 'a b', title: 'Song', tamilTitle: 'தமிழ்', film: 'Film', key: 'C' }
+  assert.equal(metadata().url, origin + '/')
+  assert.equal(songPath(song.id), '/songs/a%20b/')
+  const page = metadata(song)
+  assert.equal(page.schema.url, origin + songPath(song.id))
+  assert.match(page.title, /தமிழ்/)
+  assert.match(page.description, /Film/)
+  assert.equal(page.schema.about.musicalKey, 'C')
+})
+
+test('untrusted song fields stay inside text and JSON and omit author identity', () => {
+  const title = '"><\/script><img src=x>'
+  const head = headHtml({ id: 'abc', title, submittedBy: 'private-id' })
+  assert.doesNotMatch(head, /<img|private-id/)
+  assert.equal(JSON.parse(head.match(/application\/ld\+json">(.*?)<\/script>/s)[1]).about.name, title)
+})

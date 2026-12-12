@@ -1,0 +1,41 @@
+export const origin = 'https://tamil-chord-atlas.web.app'
+export const songPath = id => `/songs/${encodeURIComponent(id)}/`
+export const escapeHtml = value => String(value).replaceAll('&', '&amp;').replaceAll('<', '&lt;')
+  .replaceAll('>', '&gt;').replaceAll('"', '&quot;')
+
+export function metadata(song) {
+  const name = song ? [song.title, song.tamilTitle].filter(Boolean).join(' · ') : 'Tamil Song Chords & Lyrics'
+  const title = `${name}${song ? ' Chords & Lyrics' : ''} | Tamil Chords Atlas`
+  const description = song
+    ? [`Play ${name} with chords and lyrics.`, song.film, song.composer, song.key && `Key of ${song.key}`].filter(Boolean).join(' · ')
+    : 'Find Tamil song chords and lyrics by title, film, composer or key. Browse the collection and play along with chord sheets in Tamil and English.'
+  const url = origin + (song ? songPath(song.id) : '/')
+  const schema = {
+    '@context': 'https://schema.org', '@type': song ? 'WebPage' : 'CollectionPage',
+    name: title, description, url,
+    ...(song && { about: { '@type': 'MusicComposition', name: song.title,
+      alternateName: song.tamilTitle || undefined, musicalKey: song.key || undefined,
+      composer: song.composer ? { '@type': 'Person', name: song.composer } : undefined } }),
+  }
+  return { title, description, url, schema }
+}
+
+export function headHtml(song) {
+  const { title, description, url, schema } = metadata(song)
+  return `<title data-seo>${escapeHtml(title)}</title>
+    <meta data-seo name="description" content="${escapeHtml(description)}">
+    <link data-seo rel="canonical" href="${escapeHtml(url)}">
+    <meta data-seo property="og:type" content="website">
+    <meta data-seo property="og:title" content="${escapeHtml(title)}">
+    <meta data-seo property="og:description" content="${escapeHtml(description)}">
+    <meta data-seo property="og:url" content="${escapeHtml(url)}">
+    <meta data-seo name="twitter:card" content="summary">
+    <script data-seo type="application/ld+json">${JSON.stringify(schema).replaceAll('<', '\\u003c')}</script>`
+}
+
+export function updateHead(song, privateTitle) {
+  document.head.querySelectorAll('[data-seo]').forEach(node => node.remove())
+  document.head.insertAdjacentHTML('beforeend', privateTitle
+    ? `<title data-seo>${escapeHtml(privateTitle)} | Tamil Chords Atlas</title><meta data-seo name="robots" content="noindex">`
+    : headHtml(song))
+}

@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 300">
+  <style>
+    @media (prefers-reduced-motion: no-preference) {
+      .staff { animation: sway 5s ease-in-out infinite alternate; }
+      .pair { animation: lift 2.8s ease-in-out infinite alternate; }
+      .solo { animation: lift 3.4s ease-in-out -2s infinite alternate-reverse; }
+      .sun { animation: drift 6s ease-in-out infinite alternate; }
+      .clay { animation: drift 8s ease-in-out -3s infinite alternate-reverse; }
+      .spark { transform-box: fill-box; transform-origin: center; animation: pulse 3s ease-in-out infinite alternate; }
+    }
+    @keyframes sway {
+      from { transform: translate(-6px, 8px); }
+      to { transform: translate(8px, -6px); }
+    }
+    @keyframes lift { to { transform: translate(4px, -14px); } }
+    @keyframes drift { to { transform: translate(-32px, 24px); } }
+    @keyframes pulse { to { transform: rotate(90deg) scale(.6); opacity: .45; } }
+  </style>
+  <defs>
+    <path id="line" d="M0 70C240 350 375 -55 610 90"/>
+    <linearGradient id="ink">
+      <stop stop-color="#bc6943" stop-opacity="0"/>
+      <stop offset=".45" stop-color="#bc6943"/>
+      <stop offset="1" stop-color="#548c81"/>
+    </linearGradient>
+    <g id="note">
+      <ellipse rx="9" ry="6" transform="rotate(-25)"/>
+      <path d="M7 0v-39h2V0z"/>
+    </g>
+  </defs>
+  <circle class="sun" cx="410" cy="98" r="78" fill="#e5aa42" opacity=".35"/>
+  <circle class="clay" cx="512" cy="156" r="54" fill="#cb785b" opacity=".28"/>
+  <g class="staff">
+  <g stroke="url(#ink)" fill="none" stroke-width="1.5">
+    <use href="#line"/>
+    <use href="#line" y="13"/>
+    <use href="#line" y="26"/>
+    <use href="#line" y="39"/>
+    <use href="#line" y="52"/>
+  </g>
+  <g class="pair" fill="#ae593f">
+    <use href="#note" x="218" y="174"/>
+    <use href="#note" x="260" y="155"/>
+    <path d="M225 135l44-20v7l-44 20z"/>
+  </g>
+  <use class="solo" href="#note" x="393" y="106" fill="#497e68"/>
+  </g>
+  <circle cx="312" cy="65" r="5" fill="#c78939"/>
+  <path class="spark" d="M354 172q0 14 14 14-14 0-14 14 0-14-14-14 14 0 14-14" fill="#bc6943"/>
+</svg>

@@ -1,36 +1,53 @@
-# Tamil Chord Atlas
+# Tamil Chords Atlas
 
-A mobile-first public catalog for Tamil song chords, with an administrator-only publishing workflow. The public catalog supports title and alias prefix search, metadata filters and pagination. Admin sign-in, publishing, and PWA support are future increments.
+Vue app backed by Firebase Authentication and the `catalog` Firestore database in
+`tamil-chord-atlas` (Standard edition, `asia-south1`). The previous default
+database was deleted at the owner's request. Authentication accounts were kept.
 
-## Local development
+## Development
 
-Requires Node.js 22 and npm. Install Java 21 to run Firestore emulator tests.
+Run `npm install` and `npm run dev`. The app uses the live Firebase project by
+default. Song submissions require an existing Firebase account. Catalog reads
+are public. There is no sample-data fallback or seed step.
 
-```sh
-npm ci
-npm run dev
-npm run lint
-npm run typecheck
-npm test
-npm run build
-npm run test:rules
-```
+Sheets contain version, title, Tamil title, film, composer, key, inline-chord
+format and content. Firestore adds `submittedBy` (Firebase UID) and `submittedAt`
+(server timestamp). These records are publicly readable; do not add private
+profile fields. Submitters can edit their own songs from **My songs** in the main navigation.
+Updates preserve the original submitter and submission date; deletes are denied.
+The My songs page queries only the signed-in user’s submissions, newest first.
 
-Firebase project: `tamil-chord-atlas`; web app registered. The default Firestore database is provisioned in Mumbai (`asia-south1`), Standard edition. Google sign-in is enabled in Firebase; application sign-in and administrator authorization remain to be implemented. `firebase.json` configures local Hosting, Authentication, and Firestore emulators; the catalog reads published public projections from Firestore; all client writes and private collections are denied. Copy `.env.example` to `.env.local` and provide the registered web app configuration. Do not deploy until rules and admin authorization are implemented and reviewed.
+## Verification and deployment
 
-## Firebase Hosting deployment
+- `npm test`: sheet normalization, validation and parsing.
+- `npm run test:rules`: Firestore emulator tests (Firebase CLI and Java 21+ required).
+  Tests use the isolated `demo-tamil-chord-atlas` project and do not write live data.
+- `npm run build`: production bundle.
+- `npm run test:live`: opt-in, read-only check of the exact My songs query against
+  the live `catalog` database. Run after deploying indexes and waiting for READY;
+  this uses server reads, since cached data and emulator tests cannot verify index readiness.
+- `firebase deploy --only firestore --project tamil-chord-atlas`: deploy rules and
+  indexes for the named `catalog` database. Deploy these before releasing the app
+  and wait for the `submittedBy` / `submittedAt` composite index to finish building.
 
-After the deployment prerequisites and review above are complete, configure GitHub Actions for this repository:
+To use local Firestore manually, run `firebase emulators:start --only firestore`
+and start Vite with `VITE_FIRESTORE_EMULATOR=true npm run dev`. Authentication
+still uses the configured Firebase project. Emulator song data stays local.
 
-1. Add repository variables `VITE_FIREBASE_API_KEY`, `VITE_FIREBASE_AUTH_DOMAIN`, `VITE_FIREBASE_PROJECT_ID`, and `VITE_FIREBASE_APP_ID` using the registered Firebase web app configuration. The project ID must be `tamil-chord-atlas`. These values are embedded in the public web application.
-2. Add the repository secret `FIREBASE_SERVICE_ACCOUNT_TAMIL_CHORD_ATLAS` containing the JSON key for a service account in `tamil-chord-atlas` with permission to deploy Firebase Hosting (for example, the Firebase Hosting Admin role). Keep the key out of the repository.
+## Chrome browser checks
 
-Once configured, pushes to `main` deploy Hosting after all checks pass. Pull requests run checks only. This workflow does not deploy Firestore rules or indexes; manage and review those separately.
+Use Google Chrome through CDP for UI verification (see `AGENTS.md`). For tests
+that submit or edit songs, start local services with
+`firebase emulators:start --only firestore,auth --project tamil-chord-atlas`, then
+run `VITE_FIRESTORE_EMULATOR=true VITE_AUTH_EMULATOR=true npm run dev`.
+The Auth emulator uses port 9099; both flags are opt-in and leave production
+configuration unchanged. Use local test accounts for this session.
 
-See [the PRD](docs/PRD.md), [proposed backlog](docs/BACKLOG.md), and [Jira project](https://karthickshiva.atlassian.net/jira/software/projects/TCA/boards/1). Never commit secrets, credentials, copyrighted lyrics, or source content without permission. Sample content must be original and synthetic.
+## Search indexing
 
-## Public catalog contract
-
-Trusted backend publishing must atomically write a public-only `publishedSongs/{id}` projection with `status: "published"`, `title`, `aliases` (string array), `film`, `composer`, `singers` (string array), and `vocalCategory` (male, female, mixed, instrumental, or unknown). Never put drafts, private rights notes, jobs, or internal evidence in this collection: Firestore rules cannot hide fields within a readable document. To unpublish, delete the projection or change its status in a trusted backend operation. Client writes are denied even for admin claims. No publishing workflow is included yet.
-
-The current MVP reads published records in batches and performs normalized matching, filtering and result pagination in the browser. This provides correct combined filters and alias prefix matching for a small catalog, but downloads the entire public catalog and requires a server-side search index for larger datasets.
+Firebase Hosting runs the tests and production build before deployment.
+The build needs network access to read the public catalog from Firestore.
+It generates the catalog, song pages, sitemap.xml and robots.txt in dist.
+The canonical host is set in src/seo.js. New and edited songs appear in
+the interactive app immediately and in static HTML on the next hosting
+build and deployment. Never deploy a build made with emulator data.

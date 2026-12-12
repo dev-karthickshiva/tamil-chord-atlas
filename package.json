@@ -1,43 +1,24 @@
 {
-  "name": "tamil-chord-atlas",
+  "name": "tamil-chords-atlas",
+  "version": "0.1.0",
   "private": true,
-  "version": "0.0.0",
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "tsc -b && vite build",
-    "lint": "oxlint",
+    "build": "vite build && node scripts/seo.js",
     "preview": "vite preview",
-    "typecheck": "tsc -b",
-    "test": "vitest run",
-    "test:rules": "npx -y firebase-tools@15.38.1 emulators:exec --project demo-tamil-chord-atlas --only firestore \"node --test tests/firestore.rules.test.mjs\""
+    "test": "node --test tests/songSheet.test.js tests/seo.test.js",
+    "test:rules": "firebase emulators:exec --only firestore --project demo-tamil-chord-atlas \"node --test tests/firestore.test.js\"",
+    "test:live": "node --test tests/liveQuery.test.js"
   },
   "dependencies": {
-    "@emotion/react": "^11.14.0",
-    "@emotion/styled": "^11.14.1",
-    "@mui/icons-material": "^9.6.0",
-    "@mui/material": "^9.6.0",
-    "firebase": "^12.19.0",
-    "react": "^19.3.1",
-    "react-dom": "^19.3.1"
+    "@lucide/vue": "^1.91.0",
+    "firebase": "^13.5.0",
+    "vue": "^3.5.13"
   },
   "devDependencies": {
-    "@firebase/rules-unit-testing": "^5.0.2",
-    "@testing-library/jest-dom": "^8.0.0",
-    "@testing-library/react": "^16.3.3",
-    "@types/node": "^26.6.6",
-    "@types/react": "^19.3.0",
-    "@types/react-dom": "^19.3.0",
-    "@vitejs/plugin-react": "^6.3.0",
-    "jsdom": "^31.0.1",
-    "oxlint": "^1.94.0",
-    "typescript": "~7.0.2",
-    "vite": "^8.4.0",
-    "vitest": "^5.1.2"
-  },
-  "overrides": {
-    "@grpc/grpc-js": "^1.14.3",
-    "@firebase/app": "0.16.2",
-    "@firebase/app-compat": "0.5.18"
+    "@firebase/rules-unit-testing": "^6.0.0",
+    "@vitejs/plugin-vue": "^5.2.1",
+    "vite": "^6.0.5"
   }
 }

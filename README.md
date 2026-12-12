@@ -14,3 +14,13 @@
 Sign in with an existing account to contribute a chord sheet. Enter the song details and paste the lyrics and chords, or upload a plain-text chord sheet or Atlas JSON file. Place chords in square brackets immediately before the lyrics where they begin, and use the preview to check your sheet before submitting it.
 
 Submitted songs appear in the public collection. You can find and edit your own submissions under **My songs**.
+
+## Deployment
+
+Deploy manually with the Firebase CLI:
+
+```sh
+firebase deploy --only hosting
+```
+
+Firebase runs the tests and production build before publishing, including a fresh public catalog snapshot.

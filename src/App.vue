@@ -144,4 +144,5 @@ function showCatalog() { menuOpen.value = false }
 .song-footnote { border-top: 1px solid #dce2d8; margin-top: 2rem; padding-top: 1.5rem; color: #526357; }
 .song-footnote h2 { font-size: 1.1rem; }
 .song-footnote p { white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.7; }
+[data-theme='dark'] .song-footnote { border-color: #405044; color: #c0cdbd; }
 </style>

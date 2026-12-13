@@ -1,13 +1,19 @@
 <script setup>
 import { computed, shallowRef, watch } from 'vue'
-import { Search, ArrowUpRight } from '@lucide/vue'
+import { Search, ArrowUpRight, ArrowLeft, ArrowRight } from '@lucide/vue'
 import { deleteSong, subscribeMySongs } from '../services/songs'
+import { rankSongMatches } from '../songSearch.js'
 
 const props = defineProps({ user: { type: Object, default: null }, checking: Boolean, notice: { type: String, default: '' } })
 const songs = shallowRef([])
 const loading = shallowRef(false)
 const error = shallowRef('')
 const search = shallowRef('')
+const appliedSearch = shallowRef('')
+const page = shallowRef(1)
+const savedPage = shallowRef(1)
+let searchTimer
+const pageSize = 10
 const attempt = shallowRef(0)
 const deleting = shallowRef('')
 const deleteError = shallowRef('')
@@ -26,7 +32,11 @@ async function removeSong(song) {
 }
 watch([() => props.user?.uid, attempt], ([uid], previous, onCleanup) => {
   songs.value = []
+  clearTimeout(searchTimer)
   search.value = ''
+  appliedSearch.value = ''
+  page.value = 1
+  savedPage.value = 1
   error.value = ''
   loading.value = !!uid
   if (!uid) return
@@ -47,11 +57,20 @@ watch([() => props.user?.uid, attempt], ([uid], previous, onCleanup) => {
   })
   onCleanup(() => { active = false; unsubscribe() })
 }, { immediate: true })
-const visibleSongs = computed(() => {
-  const term = search.value.trim().toLocaleLowerCase()
-  return songs.value.filter(song => [song.title, song.film, song.composer, song.key]
-    .some(value => value.toLocaleLowerCase().includes(term)))
+const visibleSongs = computed(() => rankSongMatches(songs.value, appliedSearch.value))
+const pageCount = computed(() => Math.max(1, Math.ceil(visibleSongs.value.length / pageSize)))
+const pageSongs = computed(() => visibleSongs.value.slice((page.value - 1) * pageSize, page.value * pageSize))
+watch(search, (value, _, onCleanup) => {
+  clearTimeout(searchTimer)
+  searchTimer = setTimeout(() => {
+    const next = value.trim()
+    if (!appliedSearch.value && next) savedPage.value = page.value
+    if (next !== appliedSearch.value) page.value = next ? 1 : Math.min(savedPage.value, Math.max(1, Math.ceil(songs.value.length / pageSize)))
+    appliedSearch.value = next
+  }, 300)
+  onCleanup(() => clearTimeout(searchTimer))
 })
+watch(pageCount, count => { page.value = Math.min(page.value, count) })
 const dateLabel = value => value?.toDate ? value.toDate().toLocaleDateString(undefined, { dateStyle: 'medium' }) : 'Pending'
 </script>
 
@@ -70,17 +89,32 @@ const dateLabel = value => value?.toDate ? value.toDate().toLocaleDateString(und
       <div v-else-if="!songs.length" class="empty-state"><h3>Your collection starts here</h3><p>You haven’t submitted any songs yet.</p><a href="#submit">Submit your first song →</a></div>
       <div v-else-if="!visibleSongs.length" class="empty-state"><h3>No songs found</h3><button @click="search = ''">Clear search</button></div>
       <ul v-else class="submission-list">
-        <li v-for="song in visibleSongs" :key="song.id" class="submission-row">
+        <li v-for="song in pageSongs" :key="song.id" class="submission-row">
           <div class="submission-info"><h2>{{ song.title }}</h2><p>{{ [song.film, song.composer].filter(Boolean).join(' · ') }}</p><p><span v-if="song.key">Key of {{ song.key }} · </span>Submitted {{ dateLabel(song.submittedAt) }}</p></div>
           <div class="submission-actions"><a class="edit-link" :href="`#edit/${song.id}`" :aria-label="`Edit ${song.title}`">Edit <ArrowUpRight :size="16" aria-hidden="true" /></a><button class="delete-link" :disabled="!!deleting" :aria-label="`Delete ${song.title}`" @click="removeSong(song)">{{ deleting === song.id ? 'Deleting…' : 'Delete' }}</button></div>
         </li>
       </ul>
+      <nav v-if="!loading && !error && pageCount > 1" class="pagination" aria-label="Submitted songs pages">
+        <button :disabled="page === 1" @click="page--"><ArrowLeft :size="16" aria-hidden="true" /> Previous</button>
+        <span aria-live="polite">Page <strong>{{ page }}</strong> of {{ pageCount }}</span>
+        <button :disabled="page === pageCount" @click="page++">Next <ArrowRight :size="16" aria-hidden="true" /></button>
+      </nav>
     </template>
   </main>
 </template>
 
 <style scoped>
 .my-songs { padding-bottom: 72px; }
+.pagination { display: flex; position: static; height: auto; justify-content: space-between; align-items: center; gap: 12px; margin-top: 28px; padding: 0; background: transparent; box-shadow: none; }
+.pagination button { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 10px 16px; border: 1px solid #b8c2b5; background: transparent; color: #304e3c; font-size: 12px; font-weight: 700; cursor: pointer; transition: background .2s, border-color .2s; }
+.pagination button:hover:not(:disabled) { background: #e8ede4; border-color: #758576; }
+.pagination button:disabled { opacity: .45; cursor: default; }
+.pagination span { color: #758576; font-size: 12px; white-space: nowrap; }
+.pagination strong { color: #304e3c; }
+:global([data-theme='dark'] .pagination button) { color: #e0eadc; border-color: #657a68; }
+:global([data-theme='dark'] .pagination button:hover:not(:disabled)) { background: #304337; }
+:global([data-theme='dark'] .pagination span) { color: #c0cdbd; }
+:global([data-theme='dark'] .pagination strong) { color: #edf2e8; }
 .list-heading { flex-wrap: wrap; gap: 16px; }
 .list-heading h2 { margin: 0; font-size: 28px; }
 .list-heading .back-link { flex-shrink: 0; }

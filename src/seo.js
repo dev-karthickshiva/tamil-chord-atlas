@@ -3,6 +3,13 @@ export const songPath = id => `/songs/${encodeURIComponent(id)}/`
 export const escapeHtml = value => String(value).replaceAll('&', '&amp;').replaceAll('<', '&lt;')
   .replaceAll('>', '&gt;').replaceAll('"', '&quot;')
 
+export function songDetailsHtml(song) {
+  return [['Film or album', song.film], ['Composer', song.composer], ['Key', song.key]]
+    .filter(([, value]) => value).map(([label, value]) => `<p>${label}: ${escapeHtml(value)}</p>`).join('')
+}
+
+export const llmsText = () => `# Tamil Chord Atlas\n\n> Tamil song chords and lyrics, searchable by title, film, composer, or key.\n\n- [Home](${origin}/): Find Tamil song chord sheets.\n- [Catalog](${origin}/catalog/): Browse public songs.\n- [Sitemap](${origin}/sitemap.xml): Discover public pages.\n`
+
 export function metadata(song, view = 'home') {
   const name = song ? song.title : view === 'catalog' ? 'Browse Tamil Song Chords & Lyrics' : 'Tamil Song Chords & Lyrics'
   const title = `${name}${song ? ' Chords & Lyrics' : ''} | Tamil Chord Atlas`
@@ -13,6 +20,7 @@ export function metadata(song, view = 'home') {
   const schema = {
     '@context': 'https://schema.org', '@type': song ? 'WebPage' : 'CollectionPage',
     name: title, description, url,
+    isPartOf: { '@type': 'WebSite', name: 'Tamil Chord Atlas', url: origin + '/' },
     ...(song && { about: { '@type': 'MusicComposition', name: song.title,
       musicalKey: song.key || undefined,
       composer: song.composer ? { '@type': 'Person', name: song.composer } : undefined } }),

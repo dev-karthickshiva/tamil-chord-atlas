@@ -22,7 +22,7 @@ async function deleteCurrentSong(song) {
       </div>
     </div>
     <p v-if="deleteError" class="delete-error" role="alert">{{ deleteError }}</p>
-    <p class="detail-meta">{{ [selectedSong.film, selectedSong.composer].filter(Boolean).join(' · ') }}</p><div v-if="selectedSong.key" class="detail-tags"><span>KEY OF {{ selectedSong.key }}</span></div><div class="sheet-divider"></div><p class="section-label">CHORDS & LYRICS <Sparkles :size="12" aria-hidden="true" /></p><ChordSheet :key="selectedSong.id" :content="selectedSong.content" controls /><section v-if="selectedSong.footnote?.trim()" class="song-footnote"><h2>Footnote</h2><p>{{ selectedSong.footnote }}</p></section></article><div class="detail-sidebar"><SurpriseCard class="detail-surprise" :songs="songs" :exclude-id="selectedSong.id" :loading="loading" :error="error" /></div></div></main>
+    <p class="detail-meta">{{ [selectedSong.film && `Film or album: ${selectedSong.film}`, selectedSong.composer && `Composer: ${selectedSong.composer}`].filter(Boolean).join(' · ') }}</p><div v-if="selectedSong.key" class="detail-tags"><span>KEY OF {{ selectedSong.key }}</span></div><div class="sheet-divider"></div><p class="section-label">CHORDS & LYRICS <Sparkles :size="12" aria-hidden="true" /></p><ChordSheet :key="selectedSong.id" :content="selectedSong.content" controls /><section v-if="selectedSong.footnote?.trim()" class="song-footnote"><h2>Footnote</h2><p>{{ selectedSong.footnote }}</p></section></article><div class="detail-sidebar"><SurpriseCard class="detail-surprise" :songs="songs" :exclude-id="selectedSong.id" :loading="loading" :error="error" /></div></div></main>
 </template>
 
 <style scoped>

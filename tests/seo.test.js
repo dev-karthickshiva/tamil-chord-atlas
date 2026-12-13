@@ -1,7 +1,19 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
-import { publicPageHtml, headHtml, metadata, origin, songPath } from '../src/seo.js'
+import { publicPageHtml, headHtml, metadata, origin, songPath, songDetailsHtml, llmsText } from '../src/seo.js'
+
+test('public discovery text uses labeled, escaped public facts', () => {
+  const details = songDetailsHtml({ film: '<Film>', composer: 'Composer', key: 'Am', submittedBy: 'private-id' })
+  assert.match(details, /Film or album: &lt;Film&gt;/)
+  assert.match(details, /Composer: Composer/)
+  assert.match(details, /Key: Am/)
+  assert.doesNotMatch(details, /private-id/)
+  assert.equal(songDetailsHtml({}), '')
+  assert.match(llmsText(), /https:\/\/tamilchordatlas\.in\/catalog\//)
+  assert.match(llmsText(), /https:\/\/tamilchordatlas\.in\/sitemap\.xml/)
+  assert.equal(metadata().schema.isPartOf.url, origin + '/')
+})
 
 test('catalog and song use distinct canonical URLs and matching schema', () => {
   assert.equal(origin, 'https://tamilchordatlas.in')

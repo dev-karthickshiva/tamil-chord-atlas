@@ -29,3 +29,36 @@ test('transposes roots and slash bass notes while preserving chord qualities', a
   assert.equal(transposeChord('C', -1), 'B')
   assert.equal(transposeChord('D♭sus4/A♭', 0), 'D♭sus4/A♭')
 })
+
+test('bulk sheets validate JSON and require lyrics with chords', async () => {
+  const { parseBulkSheet } = await import('../src/bulkSheets.js')
+  const sheet = { version: 1, title: 'Song', film: '', composer: '', key: '', format: 'inline-chords', content: '[Am]Lyrics' }
+  assert.equal(parseBulkSheet(JSON.stringify(sheet)).title, 'Song')
+  assert.throws(() => parseBulkSheet('{'))
+  assert.throws(() => parseBulkSheet(JSON.stringify({ ...sheet, content: '[Am]' })))
+  assert.throws(() => parseBulkSheet(JSON.stringify({ ...sheet, extra: true })))
+})
+
+test('estimates major and minor keys from chord progressions', async () => {
+  const { detectKey } = await import('../src/detectKey.js')
+  assert.equal(detectKey('[C]one [F]two [G7]three [C]four'), 'C')
+  assert.equal(detectKey('[Am]one [Dm]two [E7]three [Am]four'), 'Am')
+  assert.equal(detectKey('[F♯m]one [C♯7]two [F♯m]three'), 'F#m')
+  assert.equal(detectKey('[Bbmaj7/D]one [Eb]two [F7]three [Bb]four'), 'Bb')
+  assert.equal(detectKey('[C]one [G]two [Am]three [F]four'), 'C')
+  assert.equal(detectKey('[Am]one [F]two [C]three [G]four [Am]end'), 'Am')
+  assert.equal(detectKey('[C]one [C]two [G]three [C]four'), 'C')
+  assert.equal(detectKey('[Cunknown]words [H]words'), '')
+  assert.equal(detectKey('[C]words'), detectKey('[C]words'))
+})
+
+test('bulk import detects missing keys and preserves supplied keys', async () => {
+  const { parseBulkSheet, parseSongJson } = await import('../src/bulkSheets.js')
+  const sheet = { version: 1, title: 'Song', film: '', composer: '', format: 'inline-chords', content: '[Am]one [E7]two [Am]end' }
+  assert.equal(parseSongJson(JSON.stringify(sheet)).key, '')
+  assert.equal(parseBulkSheet(JSON.stringify(sheet)).key, 'Am')
+  assert.equal(parseBulkSheet(JSON.stringify({ ...sheet, key: '  ' })).key, 'Am')
+  assert.equal(parseBulkSheet(JSON.stringify({ ...sheet, key: 'C' })).key, 'C')
+  assert.throws(() => parseBulkSheet(JSON.stringify({ ...sheet, key: null })))
+  assert.throws(() => parseBulkSheet(JSON.stringify({ ...sheet, extra: true })))
+})

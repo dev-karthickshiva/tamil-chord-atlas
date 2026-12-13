@@ -4,6 +4,7 @@ import { onMounted, onUnmounted, shallowRef } from 'vue'
 import { onAuthStateChanged } from 'firebase/auth'
 import { auth } from './firebase'
 import SongEditor from './SongEditor.vue'
+import BulkSongUpload from './BulkSongUpload.vue'
 import { newSongReference, saveSong } from './songs'
 
 const user = shallowRef(null)
@@ -77,6 +78,7 @@ async function submitSong(sheet) {
     </div>
     <template v-else>
       <p v-if="status" role="status">{{ status }} <a href="#my-songs">View my songs →</a></p>
+      <BulkSongUpload :key="user.uid" :uid="user.uid" />
       <SongEditor :key="`${user.uid}-${editorVersion}`" :saving="saving" :save-error="error" @submit="submitSong" />
     </template>
   </main>

@@ -1,8 +1,10 @@
 <script setup>
-import { reactive, shallowRef, watch } from 'vue'
+import { computed, reactive, shallowRef, watch } from 'vue'
 import schema from './song-sheet.schema.json'
 import ChordSheet from './ChordSheet.vue'
 import { makeSheet } from './songSheet'
+import { parseSongJson } from './bulkSheets'
+import { detectKey } from './detectKey'
 
 const props = defineProps({
   initialSheet: { type: Object, default: null },
@@ -20,6 +22,12 @@ const fields = [
 ]
 const details = reactive(Object.fromEntries(fields.map(({ name }) => [name, props.initialSheet?.[name] || ''])))
 const content = shallowRef(props.initialSheet?.content || '')
+const keyOverridden = shallowRef(!!props.initialSheet?.key)
+const estimatedKey = computed(() => !props.editing && !keyOverridden.value ? detectKey(content.value) : '')
+const displayedKey = computed({
+  get: () => keyOverridden.value || props.editing ? details.key : estimatedKey.value,
+  set: value => { details.key = value; keyOverridden.value = true },
+})
 const status = shallowRef('')
 const error = shallowRef('')
 const reading = shallowRef(false)
@@ -46,22 +54,9 @@ async function importFile(event) {
     const source = (await file.text()).replace(/^\uFEFF/, '')
     if (/\.json$/i.test(file.name)) {
       let sheet
-      try {
-        sheet = JSON.parse(source)
-      } catch {
-        throw new Error('This JSON file could not be read. Check that it is a valid song sheet.')
-      }
-      const properties = schema.properties
-      const matchesSchema = sheet && typeof sheet === 'object' &&
-        Object.keys(sheet).length === schema.required.length &&
-        schema.required.every(name => {
-          const rule = properties[name]
-          const value = sheet[name]
-          if ('const' in rule) return value === rule.const
-          return typeof value === 'string' && [...value].length <= rule.maxLength &&
-            (!rule.pattern || new RegExp(rule.pattern, 'u').test(value))
-        })
-      if (!matchesSchema) throw new Error('Choose a version 1 Tamil Chords Atlas song sheet.')
+      try { sheet = parseSongJson(source) }
+      catch { throw new Error('Choose a valid version 1 Tamil Chords Atlas song sheet.') }
+      keyOverridden.value = !!sheet.key.trim()
       for (const { name } of fields) details[name] = sheet[name]
       content.value = sheet.content.replace(/\r\n?/g, '\n')
     } else {
@@ -85,7 +80,7 @@ async function importFile(event) {
 function downloadSheet() {
   clearFeedback()
   let sheet
-  try { sheet = makeSheet(details, content.value) }
+  try { sheet = makeSheet({ ...details, key: displayedKey.value }, content.value) }
   catch (failure) { error.value = failure.message; return }
   const url = URL.createObjectURL(new Blob([JSON.stringify(sheet, null, 2) + '\n'], { type: 'application/json' }))
   const link = document.createElement('a')
@@ -100,7 +95,7 @@ function downloadSheet() {
 function submit() {
   if (props.saving || reading.value) return
   clearFeedback()
-  try { emit('submit', makeSheet(details, content.value)) }
+  try { emit('submit', makeSheet({ ...details, key: displayedKey.value }, content.value)) }
   catch (failure) { error.value = failure.message }
 }
 </script>
@@ -114,8 +109,11 @@ function submit() {
           <div class="fields">
             <label v-for="field in fields" :key="field.name">
               {{ field.label }} <small v-if="!field.required">Optional</small>
-              <input v-model="details[field.name]" :required="field.required"
+              <input v-if="field.name === 'key'" v-model="displayedKey" :placeholder="field.placeholder"
+                :maxlength="schema.properties.key.maxLength" />
+              <input v-else v-model="details[field.name]" :required="field.required"
                 :placeholder="field.placeholder" :maxlength="schema.properties[field.name].maxLength" />
+              <small v-if="field.name === 'key' && estimatedKey">Estimated from chords; you can change it.</small>
             </label>
           </div>
         </section>

@@ -2,7 +2,9 @@
 import MusicLoader from '../components/MusicLoader.vue'
 import { computed, shallowRef, watch } from 'vue'
 import { Search, ArrowUpRight, ArrowLeft, ArrowRight } from '@lucide/vue'
-import { deleteSong, subscribeMySongs } from '../services/songs'
+import { useSongDeletion } from '../composables/useSongDeletion'
+import { subscribeMySongs } from '../services/songs'
+import { songPath } from '../seo'
 import { rankSongMatches } from '../songSearch.js'
 
 const props = defineProps({ user: { type: Object, default: null }, checking: Boolean, notice: { type: String, default: '' } })
@@ -16,21 +18,7 @@ const savedPage = shallowRef(1)
 let searchTimer
 const pageSize = 10
 const attempt = shallowRef(0)
-const deleting = shallowRef('')
-const deleteError = shallowRef('')
-async function removeSong(song) {
-  if (deleting.value || !window.confirm(`Delete “${song.title}”? This will remove it from the public catalog.`)) return
-  deleting.value = song.id
-  deleteError.value = ''
-  try {
-    await deleteSong(song.id)
-  } catch (failure) {
-    console.error('Unable to delete song:', failure)
-    deleteError.value = 'Unable to delete the song. Check your connection and try again.'
-  } finally {
-    deleting.value = ''
-  }
-}
+const { deleting, deleteError, removeSong } = useSongDeletion()
 watch([() => props.user?.uid, attempt], ([uid], previous, onCleanup) => {
   songs.value = []
   clearTimeout(searchTimer)
@@ -91,7 +79,7 @@ const dateLabel = value => value?.toDate ? value.toDate().toLocaleDateString(und
       <div v-else-if="!visibleSongs.length" class="empty-state"><h3>No songs found</h3><button @click="search = ''">Clear search</button></div>
       <ul v-else class="submission-list">
         <li v-for="song in pageSongs" :key="song.id" class="submission-row">
-          <div class="submission-info"><h2>{{ song.title }}</h2><p>{{ [song.film, song.composer].filter(Boolean).join(' · ') }}</p><p><span v-if="song.key">Key of {{ song.key }} · </span>Submitted {{ dateLabel(song.submittedAt) }}</p></div>
+          <div class="submission-info"><h2><a :href="songPath(song.id)">{{ song.title }}</a></h2><p>{{ [song.film, song.composer].filter(Boolean).join(' · ') }}</p><p><span v-if="song.key">Key of {{ song.key }} · </span>Submitted {{ dateLabel(song.submittedAt) }}</p></div>
           <div class="submission-actions"><a class="edit-link" :href="`#edit/${song.id}`" :aria-label="`Edit ${song.title}`">Edit <ArrowUpRight :size="16" aria-hidden="true" /></a><button class="delete-link" :disabled="!!deleting" :aria-label="`Delete ${song.title}`" @click="removeSong(song)">{{ deleting === song.id ? 'Deleting…' : 'Delete' }}</button></div>
         </li>
       </ul>
@@ -123,6 +111,8 @@ const dateLabel = value => value?.toDate ? value.toDate().toLocaleDateString(und
 .submission-row { display: flex; align-items: center; justify-content: space-between; gap: 24px; padding: 24px 0; border-bottom: 1px solid #dce2d8; }
 .submission-info { min-width: 0; overflow-wrap: anywhere; }
 .submission-info h2 { margin: 0 0 8px; font: 400 24px 'Lora', Georgia, serif; }
+.submission-info h2 a { color: inherit; text-decoration: none; }
+.submission-info h2 a:is(:hover, :focus-visible) { text-decoration: underline; text-underline-offset: 4px; }
 .submission-info h2 span { display: block; margin-top: 5px; font-size: 16px; color: #617064; }
 .submission-info p { margin: 5px 0 0; font-size: 13px; color: #526357; line-height: 1.6; }
 .edit-link { display: flex; gap: 10px; align-items: center; padding: 12px 18px; background: #304e3c; color: #fff; text-decoration: none; font-size: 13px; flex-shrink: 0; }

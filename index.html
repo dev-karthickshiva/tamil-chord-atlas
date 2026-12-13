@@ -3,11 +3,61 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <style>
+      :root { background: #f8f7f0; color: #26362b; }
+      :root[data-theme="dark"] { background: #19241e; color: #e5e9de; }
+      body { margin: 0; }
+      #startup { display: none; }
+      .starting #startup { display: grid; min-height: 100vh; min-height: 100svh; }
+      .starting #app { display: none; }
+      .starting #startup strong { font: 500 22px Georgia, serif; }
+      #app > .snapshot {
+        max-width: 54rem;
+        margin: auto;
+        padding: 3rem 6%;
+        line-height: 1.65;
+        overflow-wrap: anywhere;
+      }
+      .snapshot :is(h1, h2) { font-family: 'Lora', Georgia, serif; }
+      .snapshot li { padding: .6rem 0; }
+      .snapshot a { text-decoration: underline; text-underline-offset: .2em; }
+      .snapshot pre { overflow: auto; line-height: 1.7; }
+      .music-loader {
+        display: grid;
+        justify-items: center;
+        align-content: center;
+        gap: 10px;
+        min-height: 220px;
+        color: #304e3c;
+        font: 500 14px/1.5 'DM Sans', sans-serif;
+      }
+      [data-theme='dark'] .music-loader { color: #d2ddce; }
+      .music-loader svg {
+        width: min(180px, 100%);
+        fill: currentColor;
+        mask-image: linear-gradient(90deg, transparent, black 24% 76%, transparent);
+      }
+      .atlas-note { transform-origin: center; transform-box: fill-box; }
+      .atlas-accent { fill: #ae593f; }
+      [data-theme='dark'] .atlas-accent { fill: #e1a487; }
+      @media (prefers-reduced-motion: no-preference) {
+        .atlas-note { animation: atlas-play 1.65s ease-in-out infinite; }
+        @keyframes atlas-play {
+          0%, 44%, 100% { transform: translateY(0); }
+          20% { transform: translateY(-7px) rotate(6deg); }
+        }
+      }
+    </style>
     <script>
       try {
         const savedTheme = localStorage.getItem('theme')
         document.documentElement.dataset.theme = savedTheme === 'dark' || savedTheme === 'light' ? savedTheme : (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light')
       } catch { document.documentElement.dataset.theme = 'light' }
+      // Module scripts run before DOMContentLoaded. Restore the snapshot if startup fails or stalls.
+      const showContent = () => document.documentElement.classList.remove('starting')
+      document.addEventListener('DOMContentLoaded', showContent, { once: true })
+      setTimeout(showContent, 8000)
+      document.documentElement.classList.add('starting')
     </script>
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="theme-color" content="#f6f3e9" />
@@ -16,5 +66,33 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Lora:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500;1,600;1,700&family=Noto+Sans+Tamil:wght@400;600;700&display=swap" rel="stylesheet" />
   </head>
-  <body><div id="app"></div><script type="module" src="/src/main.js"></script></body>
+  <body>
+    <div id="startup" class="music-loader" role="status" data-nosnippet>
+      <svg viewBox="0 0 180 72" aria-hidden="true">
+        <g id="atlas-staff">
+          <g fill="none" stroke="currentColor" opacity=".24">
+            <path id="atlas-line" d="M0 31 C55 60 125 6 180 35" />
+            <use href="#atlas-line" y="6" />
+            <use href="#atlas-line" y="12" />
+            <use href="#atlas-line" y="18" />
+            <use href="#atlas-line" y="24" />
+          </g>
+          <defs>
+            <g id="atlas-glyph">
+              <ellipse rx="7" ry="5" transform="rotate(-24)" />
+              <path d="M5 -2v-21h2.5v21Q7.5 0 5 2Z" />
+            </g>
+          </defs>
+          <use class="atlas-note" href="#atlas-glyph" x="58" y="50" />
+          <use class="atlas-note atlas-accent" href="#atlas-glyph" x="88" y="40" style="animation-delay:180ms" />
+          <use class="atlas-note" href="#atlas-glyph" x="118" y="33" style="animation-delay:360ms" />
+          <path fill="#d49a3e" d="M39 17q0 7 7 7-7 0-7 7 0-7-7-7 7 0 7-7M141 49q0 5 5 5-5 0-5 5 0-5-5-5 5 0 5-5"/>
+        </g>
+      </svg>
+      <strong>Tamil Chords Atlas</strong>
+      <span>Loading…</span>
+    </div>
+    <div id="app"></div>
+    <script type="module" src="/src/main.js"></script>
+  </body>
 </html>

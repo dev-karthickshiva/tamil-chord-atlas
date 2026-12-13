@@ -39,3 +39,11 @@ export function updateHead(song, privateTitle, view) {
     ? `<title data-seo>${escapeHtml(privateTitle)} | Tamil Chords Atlas</title><meta data-seo name="robots" content="noindex">`
     : headHtml(song, view))
 }
+
+export function publicPageHtml(template, body, song, view) {
+  if (!template.includes('<!--seo-->') || !template.includes('<div id="app"></div>')) {
+    throw new Error('Missing SEO template markers')
+  }
+  return template.replace('<!--seo-->', () => headHtml(song, view))
+    .replace('<div id="app"></div>', () => `<div id="app"><main class="snapshot">${body}</main></div>`)
+}

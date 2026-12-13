@@ -1,6 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { headHtml, metadata, origin, songPath } from '../src/seo.js'
+import { readFileSync } from 'node:fs'
+import { publicPageHtml, headHtml, metadata, origin, songPath } from '../src/seo.js'
 
 test('catalog and song use distinct canonical URLs and matching schema', () => {
   const song = { id: 'a b', title: 'Song', tamilTitle: 'தமிழ்', film: 'Film', key: 'C' }
@@ -28,4 +29,13 @@ test('home and catalog have distinct public metadata', () => {
   assert.equal(catalog.schema.url, catalog.url)
   assert.notEqual(catalog.title, home.title)
   assert.match(headHtml(null, 'catalog'), /href="https:\/\/tamil-chord-atlas\.web\.app\/catalog\/"/)
+})
+
+test('startup status stays separate from crawlable public content', () => {
+  const template = readFileSync(new URL('../index.html', import.meta.url), 'utf8')
+  const body = '<h1>Browse all songs</h1><a href="/songs/abc/">Song</a>'
+  const page = publicPageHtml(template, body, null, 'catalog')
+  assert.match(page, /id="startup"[^>]+role="status"[^>]+data-nosnippet/)
+  assert.ok(page.includes(`<div id="app"><main class="snapshot">${body}</main></div>`))
+  assert.ok(page.includes(headHtml(null, 'catalog')))
 })

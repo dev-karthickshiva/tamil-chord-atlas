@@ -2,7 +2,7 @@ import { catalogQuery } from '../src/services/catalogQuery.js'
 import { mkdir, readFile, writeFile } from 'node:fs/promises'
 import { initializeApp, deleteApp } from 'firebase/app'
 import { getFirestore, getDocsFromServer } from 'firebase/firestore'
-import { escapeHtml as html, headHtml, origin, songPath } from '../src/seo.js'
+import { escapeHtml as html, publicPageHtml, origin, songPath } from '../src/seo.js'
 
 const app = initializeApp({ projectId: 'tamil-chord-atlas' })
 try {
@@ -10,13 +10,9 @@ try {
   const result = await getDocsFromServer(catalogQuery(db))
   const songs = result.docs.map(doc => ({ ...doc.data(), id: doc.id }))
   const template = await readFile('dist/index.html', 'utf8')
-  if (!template.includes('<!--seo-->') || !template.includes('<div id="app"></div>')) {
-    throw new Error('Missing SEO template markers')
-  }
   async function render(path, body, song, view) {
     await mkdir('dist' + path, { recursive: true })
-    const page = template.replace('<!--seo-->', () => headHtml(song, view))
-      .replace('<div id="app"></div>', () => `<div id="app"><main>${body}</main></div>`)
+    const page = publicPageHtml(template, body, song, view)
     await writeFile('dist' + path + 'index.html', page)
   }
   const links = []

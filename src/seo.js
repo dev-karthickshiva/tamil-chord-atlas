@@ -1,4 +1,4 @@
-export const origin = 'https://tamil-chord-atlas.web.app'
+export const origin = 'https://tamilchordatlas.in'
 export const songPath = id => `/songs/${encodeURIComponent(id)}/`
 export const escapeHtml = value => String(value).replaceAll('&', '&amp;').replaceAll('<', '&lt;')
   .replaceAll('>', '&gt;').replaceAll('"', '&quot;')

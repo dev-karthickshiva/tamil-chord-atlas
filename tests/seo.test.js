@@ -4,6 +4,7 @@ import { readFileSync } from 'node:fs'
 import { publicPageHtml, headHtml, metadata, origin, songPath } from '../src/seo.js'
 
 test('catalog and song use distinct canonical URLs and matching schema', () => {
+  assert.equal(origin, 'https://tamilchordatlas.in')
   const song = { id: 'a b', title: 'Song', tamilTitle: 'தமிழ்', film: 'Film', key: 'C' }
   assert.equal(metadata().url, origin + '/')
   assert.equal(songPath(song.id), '/songs/a%20b/')
@@ -28,7 +29,7 @@ test('home and catalog have distinct public metadata', () => {
   assert.equal(catalog.url, origin + '/catalog/')
   assert.equal(catalog.schema.url, catalog.url)
   assert.notEqual(catalog.title, home.title)
-  assert.match(headHtml(null, 'catalog'), /href="https:\/\/tamil-chord-atlas\.web\.app\/catalog\/"/)
+  assert.match(headHtml(null, 'catalog'), /href="https:\/\/tamilchordatlas\.in\/catalog\/"/)
 })
 
 test('startup status stays separate from crawlable public content', () => {

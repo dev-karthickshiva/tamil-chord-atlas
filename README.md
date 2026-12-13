@@ -1,6 +1,6 @@
 # Tamil Chord Atlas
 
-[Tamil Chord Atlas](https://tamil-chord-atlas.web.app) is a growing collection of Tamil song chords and lyrics. Find a song, open its chord sheet, and play along with the music you love.
+[Tamil Chord Atlas](https://tamilchordatlas.in) is a growing collection of Tamil song chords and lyrics. Find a song, open its chord sheet, and play along with the music you love.
 
 ## Explore and play
 

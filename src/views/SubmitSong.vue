@@ -1,4 +1,5 @@
 <script setup>
+import MusicLoader from '../components/MusicLoader.vue'
 import { ArrowUpRight, Music2, Sparkles } from '@lucide/vue'
 import { onMounted, onUnmounted, shallowRef } from 'vue'
 import { onAuthStateChanged } from 'firebase/auth'
@@ -61,7 +62,7 @@ async function submitSong(sheet) {
       </div>
     </div>
 
-    <div v-if="checking" class="access-card" role="status">Checking your session…</div>
+    <MusicLoader v-if="checking" class="access-card">Checking your session…</MusicLoader>
     <div v-else-if="!user" class="access-layout">
       <section class="access-card" aria-labelledby="access-heading">
         <p class="section-label">SHARE THE MUSIC <Sparkles :size="12" aria-hidden="true" /></p>

@@ -1,4 +1,5 @@
 <script setup>
+import MusicLoader from './components/MusicLoader.vue'
 import { computed, nextTick, onMounted, onUnmounted, shallowRef, watch, watchEffect } from 'vue'
 import { songPath, updateHead } from './seo'
 import SiteHeader from './components/SiteHeader.vue'
@@ -129,7 +130,7 @@ function showCatalog() { menuOpen.value = false }
     <EditSong v-else-if="page.startsWith('edit/')" :key="`${page}-${user?.uid || ''}`" :song-id="page.slice(5)" :user="user" :checking="checkingAuth" @dirty="editDirty = $event" @saved="songSaved" />
     <LoginPage v-else-if="page === 'login'" />
     <main v-else-if="!selectedSong && !['/', '/catalog', '/catalog/'].includes(path)" class="wrap detail-page">
-      <p v-if="loadingDetail" role="status">Loading song…</p>
+      <MusicLoader v-if="loadingDetail">Loading song…</MusicLoader>
       <div v-else-if="detailError" role="alert">{{ detailError }} <a :href="path">Try again</a></div>
       <h1 v-else>Song not found</h1>
       <a href="/catalog/" class="back-link">Back to the catalog</a>

@@ -1,4 +1,5 @@
 <script setup>
+import MusicLoader from '../components/MusicLoader.vue'
 import { computed, shallowRef, watch } from 'vue'
 import { Search, ArrowUpRight, ArrowLeft, ArrowRight } from '@lucide/vue'
 import { deleteSong, subscribeMySongs } from '../services/songs'
@@ -77,14 +78,14 @@ const dateLabel = value => value?.toDate ? value.toDate().toLocaleDateString(und
 <template>
   <main class="wrap main-content my-songs">
     <div class="page-heading"><div><h1>My <em>songs.</em></h1><p>Your contributions to the atlas, ready to refine and play.</p></div></div>
-    <p v-if="checking" class="empty-state" role="status">Checking your session…</p>
+    <MusicLoader v-if="checking">Checking your session…</MusicLoader>
     <div v-else-if="!user" class="empty-state"><p>Sign in to see and edit your submissions.</p><a href="#login">Login to continue →</a></div>
     <template v-else>
       <p v-if="notice" class="saved-notice" role="status">{{ notice }}</p>
       <p v-if="deleteError" class="delete-error" role="alert">{{ deleteError }}</p>
       <div class="list-heading"><h2>Submitted songs <span>{{ songs.length }}</span></h2><a class="back-link" href="#submit">Submit a song <ArrowUpRight :size="16" aria-hidden="true" /></a></div>
       <div class="search-bar"><Search class="search-icon" :size="18" aria-hidden="true" /><label class="sr-only" for="my-song-search">Search your songs</label><input id="my-song-search" v-model="search" type="search" placeholder="Search by song, film, composer or key..." /></div>
-      <p v-if="loading" class="empty-state" role="status">Loading your songs…</p>
+      <MusicLoader v-if="loading">Loading your songs…</MusicLoader>
       <div v-else-if="error" class="empty-state" role="alert"><p>{{ error }}</p><button @click="attempt++">Try again</button></div>
       <div v-else-if="!songs.length" class="empty-state"><h3>Your collection starts here</h3><p>You haven’t submitted any songs yet.</p><a href="#submit">Submit your first song →</a></div>
       <div v-else-if="!visibleSongs.length" class="empty-state"><h3>No songs found</h3><button @click="search = ''">Clear search</button></div>

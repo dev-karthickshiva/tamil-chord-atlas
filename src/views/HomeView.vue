@@ -1,4 +1,5 @@
 <script setup>
+import MusicLoader from '../components/MusicLoader.vue'
 import { computed, shallowRef } from 'vue'
 import { ArrowUpRight, Music2, Search } from '@lucide/vue'
 import { songPath } from '../seo'
@@ -13,7 +14,8 @@ const categoryUrl = (category, value) => `/catalog/?${new URLSearchParams({ cate
   <main class="wrap discovery-page home-page">
     <div class="page-heading"><div><p class="section-label">YOUR TAMIL SONGBOOK</p><h1>Find a song. <em>Play it your way.</em></h1><p>Chords and lyrics for the Tamil music you love.</p></div></div>
     <form class="search-bar" action="/catalog/"><Search :size="19" aria-hidden="true"/><label class="sr-only" for="home-search">Search songs</label><input id="home-search" v-model="query" name="q" type="search" placeholder="Search songs, films, composers or keys"/><button class="search-submit" type="submit">Search <ArrowUpRight :size="16" aria-hidden="true"/></button></form>
-    <div v-if="loading" class="empty-state" role="status">Loading songs…</div><div v-else-if="error" class="empty-state" role="alert"><p>{{ error }}</p><button @click="$emit('retry')">Try again</button></div>
+    <MusicLoader v-if="loading">Loading songs…</MusicLoader>
+      <div v-else-if="error" class="empty-state" role="alert"><p>{{ error }}</p><button @click="$emit('retry')">Try again</button></div>
     <template v-else><div class="home-grid"><section v-if="featured" class="featured-card"><p class="section-label">FEATURED SONG</p><span class="featured-symbol" aria-hidden="true">♫</span><h2>{{ featured.title }}</h2><p>{{ [featured.film, featured.composer, featured.key && `Key of ${featured.key}`].filter(Boolean).join(' · ') }}</p><a :href="songPath(featured.id)" class="featured-link">View chords <ArrowUpRight :size="17" aria-hidden="true"/></a></section>
       <section class="recent-section"><div class="list-heading"><div><p class="section-label">FRESH FROM THE ATLAS</p><h2>Recently added</h2></div><a class="back-link" href="/catalog/">View all <ArrowUpRight :size="15" aria-hidden="true"/></a></div><a v-for="song in songs.slice(0, 5)" :key="song.id" :href="songPath(song.id)" class="recent-row"><span><strong>{{ song.title }}</strong><small>{{ [song.film, song.composer].filter(Boolean).join(' · ') }}</small></span><ArrowUpRight :size="18" aria-hidden="true"/></a><p v-if="!songs.length">The collection is waiting for its first song.</p></section></div>
       <section class="browse-section"><div><p class="section-label">FIND YOUR WAY IN</p><h2>Browse the collection</h2></div><div class="browse-groups"><div v-for="field in ['composer', 'film']" :key="field"><h3>By {{ field }}</h3><div class="category-links"><a v-for="item in categories(field)" :key="item" :href="categoryUrl(field, item)">{{ item }} <ArrowUpRight :size="14" aria-hidden="true"/></a><a href="/catalog/">Explore all →</a></div></div></div></section>

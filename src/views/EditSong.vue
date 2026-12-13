@@ -1,4 +1,5 @@
 <script setup>
+import MusicLoader from '../components/MusicLoader.vue'
 import { onUnmounted, shallowRef, watch } from 'vue'
 import SongEditor from '../components/SongEditor.vue'
 import { loadSong, updateSong } from '../services/songs'
@@ -54,9 +55,9 @@ async function save(sheet) {
 <template>
   <main class="wrap main-content">
     <div class="page-heading"><div><h1>Edit <em>your song.</em></h1><p>Refine the details, chords and lyrics. Saved changes appear in the catalog.</p></div></div>
-    <p v-if="checking" class="empty-state" role="status">Checking your session…</p>
+    <MusicLoader v-if="checking">Checking your session…</MusicLoader>
     <div v-else-if="!user" class="empty-state"><p>Sign in to edit your song.</p><a href="#login">Login to continue →</a></div>
-    <p v-else-if="loading" class="empty-state" role="status">Loading your song…</p>
+    <MusicLoader v-else-if="loading">Loading your song…</MusicLoader>
     <div v-else-if="error" class="empty-state" role="alert"><p>{{ error }}</p><button @click="attempt++">Try again</button> <a href="#my-songs">Back to My songs</a></div>
     <SongEditor v-else-if="song" :key="`${song.id}-${user.uid}`" :initial-sheet="song" :saving="saving" :save-error="saveError" editing submit-label="Save changes" @submit="save" @dirty="emit('dirty', $event)" />
   </main>

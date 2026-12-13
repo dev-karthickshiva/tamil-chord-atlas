@@ -1,4 +1,5 @@
 <script setup>
+import MusicLoader from '../components/MusicLoader.vue'
 import { computed, shallowRef, watch } from 'vue'
 import { Search, ArrowUpRight } from '@lucide/vue'
 import { songPath } from '../seo'
@@ -41,7 +42,8 @@ function clear() { query.value = ''; category.value = ''; value.value = ''; sort
       <button v-if="query || category || sort !== 'newest'" class="text-button" @click="clear">Clear filters</button>
     </div>
     <section class="catalog-results" aria-labelledby="results-heading"><div class="list-heading"><div><p class="section-label">THE ATLAS</p><h2 id="results-heading">Songs to play</h2></div><span v-if="!loading && !error" class="result-count">{{ results.length }} {{ results.length === 1 ? 'song' : 'songs' }}</span></div>
-      <div v-if="loading" class="empty-state" role="status">Loading the catalog…</div><div v-else-if="error" class="empty-state" role="alert"><p>{{ error }}</p><button @click="emit('retry')">Try again</button></div>
+      <MusicLoader v-if="loading">Loading the catalog…</MusicLoader>
+      <div v-else-if="error" class="empty-state" role="alert"><p>{{ error }}</p><button @click="emit('retry')">Try again</button></div>
       <div v-else-if="results.length" class="song-list"><a v-for="(song, index) in results.slice(0, count)" :key="song.id" :href="songPath(song.id)" class="song-row"><span class="song-art" :class="['sage','clay','sand','blue'][index % 4]"><span>{{ song.title.charAt(0) }}</span></span><span class="song-info"><span class="song-title">{{ song.title }}</span><span class="song-meta">{{ [song.film, song.composer].filter(Boolean).join(' · ') }}</span><span v-if="song.key" class="mobile-tags">KEY OF {{ song.key }}</span></span><span v-if="song.key" class="song-tags"><span>KEY OF {{ song.key }}</span></span><ArrowUpRight class="row-arrow" :size="19" aria-hidden="true"/></a><button v-if="count < results.length" class="load-more" @click="count += 30">Load more songs</button></div>
       <div v-else class="empty-state"><h3>No songs found</h3><p>Try another search or clear your filters.</p><button @click="clear">Clear filters</button></div>
     </section>

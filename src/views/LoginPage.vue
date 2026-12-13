@@ -1,4 +1,5 @@
 <script setup>
+import MusicLoader from '../components/MusicLoader.vue'
 import { ArrowUpRight, HeartHandshake, Sparkles } from '@lucide/vue'
 import { onMounted, onUnmounted, shallowRef } from 'vue'
 import { onAuthStateChanged, signInWithEmailAndPassword, signOut } from 'firebase/auth'
@@ -56,7 +57,7 @@ async function logout() {
     </div>
 
     <div class="login-layout">
-      <div v-if="checking" class="login-form" role="status">Checking your session…</div>
+      <MusicLoader v-if="checking" class="login-form">Checking your session…</MusicLoader>
       <div v-else-if="user" class="login-form">
         <h2>You're signed in</h2>
         <p>Signed in as {{ user.email }}.</p>

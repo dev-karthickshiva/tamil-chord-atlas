@@ -13,21 +13,10 @@ const searchOpen = shallowRef(false)
 const searchContainer = shallowRef(null)
 const searchResults = computed(() => query.value.trim() ? rankSongMatches(props.songs, query.value) : [])
 const showResults = computed(() => searchOpen.value && !!query.value.trim())
-let interactingWithResults = false
-let closeResultsTimer
 function closeSearchOnBlur(event) {
-  if (!interactingWithResults && !event.currentTarget.contains(event.relatedTarget)) searchOpen.value = false
-}
-function startResultsInteraction() {
-  clearTimeout(closeResultsTimer)
-  interactingWithResults = true
-}
-function finishResultsInteraction(event) {
-  const search = event.currentTarget.closest('.home-search')
-  closeResultsTimer = setTimeout(() => {
-    interactingWithResults = false
-    if (!search.contains(document.activeElement)) searchOpen.value = false
-  }, 0)
+  // A touch can blur the input without identifying the element being tapped.
+  // Keep results mounted until an outside interaction or a known focus change.
+  if (event.relatedTarget && !event.currentTarget.contains(event.relatedTarget)) searchOpen.value = false
 }
 function closeSearchOnOutsidePointer(event) {
   if (!searchContainer.value?.contains(event.target)) searchOpen.value = false
@@ -43,11 +32,14 @@ function refreshFeatured() {
   if (selection) refreshTimer = setTimeout(refreshFeatured, Math.max(0, selection.expiresAt - Date.now()))
 }
 watch(() => props.songs, refreshFeatured, { immediate: true })
-onMounted(() => document.addEventListener('pointerdown', closeSearchOnOutsidePointer))
+onMounted(() => {
+  document.addEventListener('pointerdown', closeSearchOnOutsidePointer)
+  document.addEventListener('touchstart', closeSearchOnOutsidePointer, { passive: true })
+})
 onUnmounted(() => {
   clearTimeout(refreshTimer)
-  clearTimeout(closeResultsTimer)
   document.removeEventListener('pointerdown', closeSearchOnOutsidePointer)
+  document.removeEventListener('touchstart', closeSearchOnOutsidePointer)
 })
 const categories = field => [...new Set(props.songs.map(song => song[field]).filter(Boolean))].slice(0, 6)
 const categoryUrl = (category, value) => `/catalog/?${new URLSearchParams({ category, value })}`
@@ -58,7 +50,7 @@ const categoryUrl = (category, value) => `/catalog/?${new URLSearchParams({ cate
     <div class="page-heading"><div><p class="section-label">YOUR TAMIL SONGBOOK</p><h1>Find a song. <em>Play it your way.</em></h1><p>Chords and lyrics for the Tamil music you love.</p></div></div>
     <div ref="searchContainer" class="home-search" @focusout="closeSearchOnBlur" @keydown.esc="searchOpen = false">
       <form class="search-bar" role="search" @submit.prevent="searchOpen = true"><Search :size="19" aria-hidden="true"/><label class="sr-only" for="home-search">Search songs</label><input id="home-search" v-model="query" type="search" placeholder="Search songs, films, composers or keys" :aria-expanded="showResults" aria-controls="home-search-results" @focus="searchOpen = true" @input="searchOpen = true"/><button class="search-submit" type="submit">Search <ArrowUpRight :size="16" aria-hidden="true"/></button></form>
-      <div v-if="showResults" id="home-search-results" class="home-search-results" aria-label="Search results" @pointerdown="startResultsInteraction" @pointerup="finishResultsInteraction" @pointercancel="interactingWithResults = false">
+      <div v-if="showResults" id="home-search-results" class="home-search-results" aria-label="Search results">
         <p v-if="loading" class="home-search-message" role="status">Loading songs…</p>
         <p v-else-if="error" class="home-search-message" role="status">Songs are unavailable. Please try again.</p>
         <template v-else>

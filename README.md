@@ -24,3 +24,7 @@ firebase deploy --only hosting
 ```
 
 Firebase runs the tests and production build before publishing, including a fresh public catalog snapshot.
+
+## Offline use
+
+Install the app using your browser's install control. After an online visit, the most recently loaded catalog and up to 50 previously viewed public songs are available offline; saved copies can be out of date or removed by the browser. Sign-in and song changes require a connection. When an app update is ready, use **Update now** after finishing any work in the editor.

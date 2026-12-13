@@ -3,6 +3,7 @@
 - Test browser UI changes in Google Chrome using the Chrome DevTools Protocol (CDP).
 - Run the relevant project tests and production build alongside browser checks.
 - Use local Firebase emulators for browser tests that create or edit songs; keep test data out of the live project.
+- For PWA changes, verify installation, offline behavior, and update handling in Chrome via CDP, including preservation of unsaved edits.
 
 - For new or changed Firestore queries, verify required indexes are READY and run the exact query against the live database using read-only checks before calling the feature verified. Emulator tests alone do not validate production composite indexes.
 

@@ -7,7 +7,8 @@ import SiteFooter from './components/SiteFooter.vue'
 import CatalogView from './views/CatalogView.vue'
 import HomeView from './views/HomeView.vue'
 import SongDetail from './views/SongDetail.vue'
-import { loadSong } from './services/songs'
+import { loadPublicSong } from './services/songs'
+import { usePwa } from './composables/usePwa'
 import SubmitSong from './views/SubmitSong.vue'
 import MySongs from './views/MySongs.vue'
 import EditSong from './views/EditSong.vue'
@@ -21,6 +22,8 @@ const menuOpen = shallowRef(false)
 const user = shallowRef(null)
 const checkingAuth = shallowRef(true)
 const editDirty = shallowRef(false)
+const { updateReady, offline, applyUpdate } = usePwa()
+const editorOpen = computed(() => page.value === 'submit' || page.value.startsWith('edit/'))
 const notice = shallowRef('')
 let acceptedHash = window.location.hash
 function beforeUnload(event) {
@@ -82,12 +85,14 @@ onUnmounted(() => {
 const songs = shallowRef([])
 const loadingSongs = shallowRef(true)
 const songsError = shallowRef('')
+const cachedCatalog = shallowRef(false)
 async function loadSongs() {
   loadingSongs.value = true
   songsError.value = ''
   try {
     const response = await fetch('/catalog-index.json')
     if (!response.ok) throw new Error('Catalog unavailable')
+    cachedCatalog.value = response.headers.get('X-Atlas-Cached') === 'true'
     songs.value = await response.json()
   } catch { songsError.value = 'Unable to load the catalog. Check your connection and try again.' }
   finally { loadingSongs.value = false }
@@ -95,17 +100,19 @@ async function loadSongs() {
 onMounted(loadSongs)
 const loadingDetail = shallowRef(false)
 const detailError = shallowRef('')
+const cachedDetail = shallowRef(false)
 let detailRequest = 0
 watch(path, async current => {
   const request = ++detailRequest
   selectedSong.value = null
+  cachedDetail.value = false
   const match = current.match(/^\/songs\/([^/]+)\/?$/)
   if (!match) return
   loadingDetail.value = true
   detailError.value = ''
   try {
-    const song = await loadSong(decodeURIComponent(match[1]))
-    if (request === detailRequest) selectedSong.value = song
+    const result = await loadPublicSong(decodeURIComponent(match[1]))
+    if (request === detailRequest) { selectedSong.value = result.song; cachedDetail.value = result.cached }
   } catch { if (request === detailRequest) detailError.value = 'Unable to load this song. Check your connection and try again.' }
   finally { if (request === detailRequest) loadingDetail.value = false }
 }, { immediate: true })
@@ -123,6 +130,13 @@ function showCatalog() { menuOpen.value = false }
 <template>
   <div class="app-shell" id="top">
     <SiteHeader :user="user" :page="page" :my-songs-active="mySongsActive" :menu-open="menuOpen" :theme="theme" @show-catalog="showCatalog" @toggle-theme="toggleTheme" @toggle-menu="menuOpen = !menuOpen" />
+
+    <div v-if="offline || cachedCatalog || cachedDetail || updateReady" class="pwa-notice" role="status">
+      <p v-if="offline">You are offline. Account actions and saving songs require a connection.</p>
+      <p v-if="cachedDetail">Showing a saved copy of this song; it may be out of date.</p>
+      <p v-else-if="cachedCatalog || (offline && songs.length)">Showing a saved catalog; it may be out of date.</p>
+      <p v-if="updateReady">An update is ready. <span v-if="editorOpen">Finish your changes before updating.</span><button v-else type="button" @click="applyUpdate">Update now</button></p>
+    </div>
 
     <SubmitSong v-if="page === 'submit'" />
     <MySongs v-else-if="page === 'my-songs'" :user="user" :checking="checkingAuth" :notice="notice" />
@@ -143,6 +157,10 @@ function showCatalog() { menuOpen.value = false }
 </template>
 
 <style>
+.pwa-notice { padding: 12px max(6%, calc((100% - 1200px) / 2)); background: #e7ecdf; color: #26362b; font-size: 14px; }
+.pwa-notice p { margin: 4px 0; }
+.pwa-notice button { margin-left: 8px; padding: 5px 10px; cursor: pointer; }
+[data-theme='dark'] .pwa-notice { background: #304337; color: #e5e9de; }
 .song-footnote { border-top: 1px solid #dce2d8; margin-top: 2rem; padding-top: 1.5rem; color: #526357; }
 .song-footnote h2 { font-size: 1.1rem; }
 .song-footnote p { white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.7; }

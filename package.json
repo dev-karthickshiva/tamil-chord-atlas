@@ -5,9 +5,9 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "vite build && node scripts/seo.js",
+    "build": "vite build && node scripts/pwa.js && node scripts/seo.js",
     "preview": "vite preview",
-    "test": "node --test tests/songSheet.test.js tests/seo.test.js tests/songSearch.test.js tests/featuredSong.test.js",
+    "test": "node --test tests/songSheet.test.js tests/seo.test.js tests/songSearch.test.js tests/featuredSong.test.js tests/pwa.test.js",
     "test:rules": "firebase emulators:exec --only firestore --project demo-tamil-chord-atlas \"node --test tests/firestore.test.js\"",
     "test:live": "node --test tests/liveQuery.test.js"
   },

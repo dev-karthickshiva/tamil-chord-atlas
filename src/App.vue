@@ -138,7 +138,7 @@ function showCatalog() { menuOpen.value = false }
     <CatalogView v-else-if="!selectedSong && page === 'catalog'" :songs="songs" :loading="loadingSongs" :error="songsError" @retry="loadSongs" />
     <HomeView v-else-if="!selectedSong" :songs="songs" :loading="loadingSongs" :error="songsError" @retry="loadSongs" />
 
-    <SongDetail v-else :selected-song="selectedSong" @show-catalog="showCatalog" />
+    <SongDetail v-else :selected-song="selectedSong" :user="user" @show-catalog="showCatalog" />
     <SiteFooter @show-catalog="showCatalog" />
   </div>
 </template>

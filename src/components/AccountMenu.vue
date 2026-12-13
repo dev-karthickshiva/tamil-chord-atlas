@@ -1,7 +1,7 @@
 <script setup>
 import { computed, onMounted, onUnmounted, shallowRef, useTemplateRef } from 'vue'
 import { signOut } from 'firebase/auth'
-import { auth } from './firebase'
+import { auth } from '../services/firebase'
 import { ChevronDown, LogOut } from '@lucide/vue'
 
 const props = defineProps({ user: { type: Object, required: true } })

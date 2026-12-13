@@ -1,6 +1,6 @@
 <script setup>
 import { ArrowUpRight, Music2, Search } from '@lucide/vue'
-import { songPath } from './seo'
+import { songPath } from '../seo'
 defineProps(['query', 'visibleSongs', 'songs', 'loadingSongs', 'songsError'])
 defineEmits(['update:query', 'openSong', 'loadSongs'])
 </script>

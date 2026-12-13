@@ -1,17 +1,17 @@
 <script setup>
 import { computed, nextTick, onMounted, onUnmounted, shallowRef, watchEffect } from 'vue'
 import { songPath, updateHead } from './seo'
-import SiteHeader from './SiteHeader.vue'
-import SiteFooter from './SiteFooter.vue'
-import CatalogView from './CatalogView.vue'
-import SongDetail from './SongDetail.vue'
-import { subscribeSongs } from './songs'
-import SubmitSong from './SubmitSong.vue'
-import MySongs from './MySongs.vue'
-import EditSong from './EditSong.vue'
-import LoginPage from './LoginPage.vue'
+import SiteHeader from './components/SiteHeader.vue'
+import SiteFooter from './components/SiteFooter.vue'
+import CatalogView from './views/CatalogView.vue'
+import SongDetail from './views/SongDetail.vue'
+import { subscribeSongs } from './services/songs'
+import SubmitSong from './views/SubmitSong.vue'
+import MySongs from './views/MySongs.vue'
+import EditSong from './views/EditSong.vue'
+import LoginPage from './views/LoginPage.vue'
 import { onAuthStateChanged } from 'firebase/auth'
-import { auth } from './firebase'
+import { auth } from './services/firebase'
 
 const query = shallowRef('')
 const path = shallowRef(window.location.pathname)

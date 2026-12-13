@@ -1,5 +1,5 @@
 <script setup>
-import ChordSheet from './ChordSheet.vue'
+import ChordSheet from '../components/ChordSheet.vue'
 import { ArrowLeft } from '@lucide/vue'
 defineProps(['selectedSong'])
 defineEmits(['showCatalog'])

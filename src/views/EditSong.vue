@@ -1,7 +1,7 @@
 <script setup>
 import { onUnmounted, shallowRef, watch } from 'vue'
-import SongEditor from './SongEditor.vue'
-import { loadSong, updateSong } from './songs'
+import SongEditor from '../components/SongEditor.vue'
+import { loadSong, updateSong } from '../services/songs'
 
 const props = defineProps({ songId: { type: String, required: true }, user: { type: Object, default: null }, checking: Boolean })
 const emit = defineEmits(['dirty', 'saved'])

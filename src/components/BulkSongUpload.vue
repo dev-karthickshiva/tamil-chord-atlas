@@ -1,9 +1,9 @@
 <script setup>
 import { computed, ref, shallowRef } from 'vue'
 import { Upload, FileMusic, CheckCircle2, AlertCircle, LoaderCircle, Trash2, ArrowRight } from '@lucide/vue'
-import { auth } from './firebase'
-import { newSongReference, saveSong } from './songs'
-import { parseBulkSheet } from './bulkSheets'
+import { auth } from '../services/firebase'
+import { newSongReference, saveSong } from '../services/songs'
+import { parseBulkSheet } from '../utils/bulkSheets'
 
 const props = defineProps({ uid: { type: String, required: true } })
 const entries = ref([])

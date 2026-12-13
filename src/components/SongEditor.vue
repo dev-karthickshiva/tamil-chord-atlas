@@ -1,9 +1,9 @@
 <script setup>
 import { computed, reactive, shallowRef, watch } from 'vue'
-import schema from './song-sheet.schema.json'
+import schema from '../utils/song-sheet.schema.json'
 import ChordSheet from './ChordSheet.vue'
-import { makeSheet } from './songSheet'
-import { detectKey } from './detectKey'
+import { makeSheet } from '../utils/songSheet'
+import { detectKey } from '../utils/detectKey'
 
 const props = defineProps({
   initialSheet: { type: Object, default: null },

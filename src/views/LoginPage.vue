@@ -2,7 +2,7 @@
 import { ArrowUpRight } from '@lucide/vue'
 import { onMounted, onUnmounted, shallowRef } from 'vue'
 import { onAuthStateChanged, signInWithEmailAndPassword, signOut } from 'firebase/auth'
-import { auth } from './firebase'
+import { auth } from '../services/firebase'
 
 const email = shallowRef('')
 const password = shallowRef('')

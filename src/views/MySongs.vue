@@ -1,7 +1,7 @@
 <script setup>
 import { computed, shallowRef, watch } from 'vue'
 import { Search, ArrowUpRight } from '@lucide/vue'
-import { deleteSong, subscribeMySongs } from './songs'
+import { deleteSong, subscribeMySongs } from '../services/songs'
 
 const props = defineProps({ user: { type: Object, default: null }, checking: Boolean, notice: { type: String, default: '' } })
 const songs = shallowRef([])

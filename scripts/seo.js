@@ -1,4 +1,4 @@
-import { catalogQuery } from '../src/catalogQuery.js'
+import { catalogQuery } from '../src/services/catalogQuery.js'
 import { mkdir, readFile, writeFile } from 'node:fs/promises'
 import { initializeApp, deleteApp } from 'firebase/app'
 import { getFirestore, getDocsFromServer } from 'firebase/firestore'

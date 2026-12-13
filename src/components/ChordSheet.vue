@@ -1,7 +1,7 @@
 <script setup>
 import { computed, shallowRef } from 'vue'
 import { ArrowDown, ArrowUp, Minus, Plus, RotateCcw, Type } from '@lucide/vue'
-import { parseSheet, transposeChord } from './songSheet'
+import { parseSheet, transposeChord } from '../utils/songSheet'
 const props = defineProps({ content: { type: String, required: true }, controls: Boolean })
 const transpose = shallowRef(0)
 const fontSize = shallowRef(100)

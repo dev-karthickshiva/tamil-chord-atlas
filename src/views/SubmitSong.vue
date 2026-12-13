@@ -2,10 +2,10 @@
 import { ArrowUpRight, Music2 } from '@lucide/vue'
 import { onMounted, onUnmounted, shallowRef } from 'vue'
 import { onAuthStateChanged } from 'firebase/auth'
-import { auth } from './firebase'
-import SongEditor from './SongEditor.vue'
-import BulkSongUpload from './BulkSongUpload.vue'
-import { newSongReference, saveSong } from './songs'
+import { auth } from '../services/firebase'
+import SongEditor from '../components/SongEditor.vue'
+import BulkSongUpload from '../components/BulkSongUpload.vue'
+import { newSongReference, saveSong } from '../services/songs'
 
 const user = shallowRef(null)
 const checking = shallowRef(true)

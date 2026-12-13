@@ -39,3 +39,13 @@ test('startup status stays separate from crawlable public content', () => {
   assert.ok(page.includes(`<div id="app"><main class="snapshot">${body}</main></div>`))
   assert.ok(page.includes(headHtml(null, 'catalog')))
 })
+
+test('public metadata consistently uses the product name', () => {
+  for (const [song, view] of [[null, 'home'], [null, 'catalog'], [{ id: 'abc', title: 'Song' }, undefined]]) {
+    const page = metadata(song, view)
+    assert.match(page.title, /\| Tamil Chord Atlas$/)
+    assert.equal(page.schema.name, page.title)
+    assert.match(headHtml(song, view), /Tamil Chord Atlas/)
+    assert.doesNotMatch(headHtml(song, view), /Tamil Chords Atlas/)
+  }
+})

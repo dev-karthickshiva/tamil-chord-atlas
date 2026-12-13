@@ -5,7 +5,7 @@ export const escapeHtml = value => String(value).replaceAll('&', '&amp;').replac
 
 export function metadata(song, view = 'home') {
   const name = song ? song.title : view === 'catalog' ? 'Browse Tamil Song Chords & Lyrics' : 'Tamil Song Chords & Lyrics'
-  const title = `${name}${song ? ' Chords & Lyrics' : ''} | Tamil Chords Atlas`
+  const title = `${name}${song ? ' Chords & Lyrics' : ''} | Tamil Chord Atlas`
   const description = song
     ? [`Play ${name} with chords and lyrics.`, song.film, song.composer, song.key && `Key of ${song.key}`].filter(Boolean).join(' · ')
     : 'Find Tamil song chords and lyrics by title, film, composer or key. Browse the collection and play along with chord sheets in Tamil and English.'
@@ -36,7 +36,7 @@ export function headHtml(song, view) {
 export function updateHead(song, privateTitle, view) {
   document.head.querySelectorAll('[data-seo]').forEach(node => node.remove())
   document.head.insertAdjacentHTML('beforeend', privateTitle
-    ? `<title data-seo>${escapeHtml(privateTitle)} | Tamil Chords Atlas</title><meta data-seo name="robots" content="noindex">`
+    ? `<title data-seo>${escapeHtml(privateTitle)} | Tamil Chord Atlas</title><meta data-seo name="robots" content="noindex">`
     : headHtml(song, view))
 }
 

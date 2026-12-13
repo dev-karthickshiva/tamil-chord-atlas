@@ -1,13 +1,25 @@
 <script setup>
 import SurpriseCard from '../components/SurpriseCard.vue'
 import MusicLoader from '../components/MusicLoader.vue'
-import { computed, shallowRef } from 'vue'
+import { shallowRef, watch, onUnmounted } from 'vue'
+import { selectFeaturedSong } from '../featuredSong'
 import { ArrowUpRight, Music2, Search } from '@lucide/vue'
 import { songPath } from '../seo'
 const props = defineProps(['songs', 'loading', 'error'])
 defineEmits(['retry'])
 const query = shallowRef('')
-const featured = computed(() => props.songs.length ? props.songs[Math.floor(Date.now() / 604800000) % props.songs.length] : null)
+const featured = shallowRef(null)
+let refreshTimer
+function refreshFeatured() {
+  clearTimeout(refreshTimer)
+  let storage
+  try { storage = window.localStorage } catch { /* Storage may be unavailable. */ }
+  const selection = selectFeaturedSong(props.songs, storage)
+  featured.value = selection?.song ?? null
+  if (selection) refreshTimer = setTimeout(refreshFeatured, Math.max(0, selection.expiresAt - Date.now()))
+}
+watch(() => props.songs, refreshFeatured, { immediate: true })
+onUnmounted(() => clearTimeout(refreshTimer))
 const categories = field => [...new Set(props.songs.map(song => song[field]).filter(Boolean))].slice(0, 6)
 const categoryUrl = (category, value) => `/catalog/?${new URLSearchParams({ category, value })}`
 

@@ -28,10 +28,9 @@ function beforeUnload(event) {
   event.preventDefault()
   event.returnValue = ''
 }
-function songSaved() {
+function songSaved(songId) {
   editDirty.value = false
-  notice.value = 'Song updated. The catalog will refresh with the next site build.'
-  window.location.hash = '#my-songs'
+  window.location.assign(songPath(songId))
 }
 let unsubscribeAuth
 const theme = shallowRef(document.documentElement.dataset.theme || 'light')

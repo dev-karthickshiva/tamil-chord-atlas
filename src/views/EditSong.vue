@@ -42,7 +42,7 @@ async function save(sheet) {
     await updateSong(props.songId, sheet)
     if (mounted && props.user?.uid === uid) {
       emit('dirty', false)
-      emit('saved')
+      emit('saved', props.songId)
     }
   } catch (failure) {
     if (mounted) saveError.value = failure.code === 'permission-denied'

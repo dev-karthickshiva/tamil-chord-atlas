@@ -28,7 +28,7 @@ try {
     links.push(`<li><a href="${path}">${name}</a> ${details}</li>`)
     urls.push(origin + path)
     await render(path, `<a href="/">Tamil Chords Atlas</a><h1>${name}</h1><p>${details}</p>
-      <h2>Chords &amp; Lyrics</h2><pre>${html(song.content)}</pre>`, song)
+      <h2>Chords &amp; Lyrics</h2><pre>${html(song.content)}</pre>${song.footnote?.trim() ? `<h2>Footnote</h2><p style="white-space:pre-wrap">${html(song.footnote)}</p>` : ''}`, song)
   }
   await render('/', `<h1>Tamil Song Chords &amp; Lyrics</h1><ul>${links.join('')}</ul>`)
   await writeFile('dist/sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>

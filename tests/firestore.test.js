@@ -20,7 +20,6 @@ test('public catalog reads and authenticated creates; owner can edit after save'
   await assertSucceeds(getDocs(query(collection(publicDb, 'songs'), orderBy('submittedAt', 'desc'))))
   await assertFails(setDoc(doc(publicDb, 'songs', 'anonymous'), sheet()))
   await assertSucceeds(updateDoc(ref, { title: 'Changed' }))
-  await assertFails(deleteDoc(ref))
 })
 test('rejects identity spoofing, invalid fields and forged timestamps', async () => {
   const db = environment.authenticatedContext('member').firestore('catalog')
@@ -79,7 +78,6 @@ test('only owners may update validated sheets, preserving identity and submissio
     { title: 'x'.repeat(151) }, { composer: 42 }, { version: 2 }, { format: 'html' },
     { extra: true }, { content: '[C]' }, { key: 'x'.repeat(21) },
   ]) await assertFails(updateDoc(ref, change))
-  await assertFails(deleteDoc(ref))
 })
 
 test('owner-filtered queries return only that users submissions in newest order', async () => {
@@ -90,4 +88,16 @@ test('owner-filtered queries return only that users submissions in newest order'
   await assertSucceeds(setDoc(doc(owner, 'songs', 'owned-second'), { ...sheet(), submittedBy: 'list-owner' }))
   const results = await assertSucceeds(getDocs(query(collection(owner, 'songs'), where('submittedBy', '==', 'list-owner'), orderBy('submittedAt', 'desc'))))
   assert.deepEqual(results.docs.map(record => record.id), ['owned-second', 'owned-first'])
+})
+
+test('only the owner may delete a song', async () => {
+  const owner = environment.authenticatedContext('delete-owner').firestore('catalog')
+  const other = environment.authenticatedContext('delete-other').firestore('catalog')
+  const publicDb = environment.unauthenticatedContext().firestore('catalog')
+  const ref = doc(owner, 'songs', 'deletable')
+  await assertSucceeds(setDoc(ref, { ...sheet(), submittedBy: 'delete-owner' }))
+  await assertFails(deleteDoc(doc(other, 'songs', 'deletable')))
+  await assertFails(deleteDoc(doc(publicDb, 'songs', 'deletable')))
+  await assertSucceeds(deleteDoc(ref))
+  assert.equal((await getDoc(doc(publicDb, 'songs', 'deletable'))).exists(), false)
 })

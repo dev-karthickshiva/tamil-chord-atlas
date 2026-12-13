@@ -11,7 +11,8 @@ service cloud.firestore {
     }
     function isValidSong(data) {
       return data.keys().hasAll(['version', 'title', 'film', 'composer', 'key', 'format', 'content', 'submittedBy', 'submittedAt'])
-        && data.keys().hasOnly(['version', 'title', 'film', 'composer', 'key', 'format', 'content', 'submittedBy', 'submittedAt'])
+        && data.keys().hasOnly(['version', 'title', 'film', 'composer', 'key', 'format', 'content', 'footnote', 'submittedBy', 'submittedAt'])
+        && (!('footnote' in data) || validString(data, 'footnote', 2000))
         && data.version == 1
         && data.format == 'inline-chords'
         && validString(data, 'title', 150) && data.title.matches('.*\\S.*')
@@ -33,7 +34,7 @@ service cloud.firestore {
         && isValidSong(request.resource.data)
         && request.resource.data.submittedBy == resource.data.submittedBy
         && request.resource.data.submittedAt == resource.data.submittedAt;
-      allow delete: if false;
+      allow delete: if isAuthenticated() && resource.data.submittedBy == request.auth.uid;
     }
   }
 }

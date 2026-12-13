@@ -3,7 +3,7 @@ import schema from './song-sheet.schema.json' with { type: 'json' }
 export const chordPattern = schema.properties.content.pattern
 export function makeSheet(details, content) {
   const sheet = { version: 1, ...Object.fromEntries(
-    ['title', 'film', 'composer', 'key'].map(name => [name, details[name].trim()]),
+    ['title', 'film', 'composer', 'key', 'footnote'].map(name => [name, (details[name] || '').trim()]),
   ), format: 'inline-chords', content: content.replace(/\r\n?/g, '\n').trimEnd() }
   for (const [name, value] of Object.entries(sheet)) {
     const rule = schema.properties[name]

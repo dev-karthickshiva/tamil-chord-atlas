@@ -15,7 +15,8 @@ export function parseSongJson(source) {
         return 'const' in rule ? value === rule.const : typeof value === 'string' &&
           [...value].length <= rule.maxLength && (!rule.pattern || new RegExp(rule.pattern, 'u').test(value))
       })) throw new Error('Expected a version 1 Atlas song sheet with all required fields.')
-  return { ...sheet, key: sheet.key ?? '' }
+  if (sheet.footnote !== undefined && (typeof sheet.footnote !== 'string' || [...sheet.footnote].length > schema.properties.footnote.maxLength)) throw new Error('Invalid footnote.')
+  return { ...sheet, key: sheet.key ?? '', footnote: sheet.footnote ?? '' }
 }
 
 export function parseBulkSheet(source) {

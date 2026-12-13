@@ -3,19 +3,48 @@
   "title": "Tamil Chords Atlas song sheet",
   "type": "object",
   "additionalProperties": false,
-  "required": ["version", "title", "film", "composer", "key", "format", "content"],
+  "required": [
+    "version",
+    "title",
+    "film",
+    "composer",
+    "key",
+    "format",
+    "content"
+  ],
   "properties": {
-    "version": { "const": 1 },
-    "title": { "type": "string", "maxLength": 150, "pattern": "\\S" },
-    "film": { "type": "string", "maxLength": 150 },
-    "composer": { "type": "string", "maxLength": 150 },
-    "key": { "type": "string", "maxLength": 20 },
-    "format": { "const": "inline-chords" },
+    "version": {
+      "const": 1
+    },
+    "title": {
+      "type": "string",
+      "maxLength": 150,
+      "pattern": "\\S"
+    },
+    "film": {
+      "type": "string",
+      "maxLength": 150
+    },
+    "composer": {
+      "type": "string",
+      "maxLength": 150
+    },
+    "key": {
+      "type": "string",
+      "maxLength": 20
+    },
+    "format": {
+      "const": "inline-chords"
+    },
     "content": {
       "type": "string",
       "maxLength": 40000,
       "pattern": "\\[[A-G][#b♯♭]?[a-zA-Z0-9+#b♯♭°ø/()−-]*\\]",
       "description": "UTF-8 text. Place each chord in square brackets immediately before the lyric it accompanies. Blank lines separate sections."
+    },
+    "footnote": {
+      "type": "string",
+      "maxLength": 2000
     }
   }
 }

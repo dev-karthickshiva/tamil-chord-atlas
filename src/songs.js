@@ -1,5 +1,5 @@
 import { catalogQuery } from './catalogQuery.js'
-import { collection, doc, getDoc, updateDoc, deleteField, where, onSnapshot, orderBy, query, serverTimestamp, setDoc } from 'firebase/firestore'
+import { collection, doc, getDoc, updateDoc, deleteDoc, deleteField, where, onSnapshot, orderBy, query, serverTimestamp, setDoc } from 'firebase/firestore'
 import { db, auth } from './firebase'
 
 export function newSongReference() { return doc(collection(db, 'songs')) }
@@ -30,6 +30,11 @@ export async function loadSong(id) {
 export async function updateSong(id, sheet) {
   if (!auth.currentUser) throw new Error('Sign in to edit a song.')
   // Only sheet fields are writable; submission identity and date stay intact.
-  const fields = ['version', 'title', 'film', 'composer', 'key', 'format', 'content']
+  const fields = ['version', 'title', 'film', 'composer', 'key', 'format', 'content', 'footnote']
   await updateDoc(doc(db, 'songs', id), { ...Object.fromEntries(fields.map(name => [name, sheet[name]])), tamilTitle: deleteField() })
+}
+
+export async function deleteSong(id) {
+  if (!auth.currentUser) throw new Error('Sign in to delete a song.')
+  await deleteDoc(doc(db, 'songs', id))
 }

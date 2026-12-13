@@ -78,8 +78,8 @@ async function submitSong(sheet) {
     </div>
     <template v-else>
       <p v-if="status" role="status">{{ status }} <a href="#my-songs">View my songs →</a></p>
-      <BulkSongUpload :key="user.uid" :uid="user.uid" />
       <SongEditor :key="`${user.uid}-${editorVersion}`" :saving="saving" :save-error="error" @submit="submitSong" />
+      <BulkSongUpload :key="user.uid" :uid="user.uid" />
     </template>
   </main>
 </template>

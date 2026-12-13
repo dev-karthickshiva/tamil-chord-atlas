@@ -26,9 +26,11 @@ async function deleteCurrentSong(song) {
 </template>
 
 <style scoped>
-.detail-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.detail-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; flex: 0 0 auto; max-width: 100%; }
+.detail-actions > * { white-space: nowrap; }
 .delete-error { color: var(--action-danger); }
 .detail-heading { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
 .detail-heading > div { min-width: 0; }
+.detail-heading > div:first-child { flex: 1 1 240px; }
 .detail-heading h1 { overflow-wrap: anywhere; }
 </style>

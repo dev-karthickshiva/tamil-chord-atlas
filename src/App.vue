@@ -1,11 +1,12 @@
 <script setup>
-import { computed, nextTick, onMounted, onUnmounted, shallowRef, watchEffect } from 'vue'
+import { computed, nextTick, onMounted, onUnmounted, shallowRef, watch, watchEffect } from 'vue'
 import { songPath, updateHead } from './seo'
 import SiteHeader from './components/SiteHeader.vue'
 import SiteFooter from './components/SiteFooter.vue'
 import CatalogView from './views/CatalogView.vue'
+import HomeView from './views/HomeView.vue'
 import SongDetail from './views/SongDetail.vue'
-import { subscribeSongs } from './services/songs'
+import { loadSong } from './services/songs'
 import SubmitSong from './views/SubmitSong.vue'
 import MySongs from './views/MySongs.vue'
 import EditSong from './views/EditSong.vue'
@@ -13,9 +14,8 @@ import LoginPage from './views/LoginPage.vue'
 import { onAuthStateChanged } from 'firebase/auth'
 import { auth } from './services/firebase'
 
-const query = shallowRef('')
 const path = shallowRef(window.location.pathname)
-const selectedSong = computed(() => songs.value.find(song => songPath(song.id) === path.value.replace(/\/?$/, '/')))
+const selectedSong = shallowRef(null)
 const menuOpen = shallowRef(false)
 const user = shallowRef(null)
 const checkingAuth = shallowRef(true)
@@ -29,7 +29,7 @@ function beforeUnload(event) {
 }
 function songSaved() {
   editDirty.value = false
-  notice.value = 'Song updated. Your changes are now in the catalog.'
+  notice.value = 'Song updated. The catalog will refresh with the next site build.'
   window.location.hash = '#my-songs'
 }
 let unsubscribeAuth
@@ -41,7 +41,7 @@ function toggleTheme() {
 }
 const pageFromHash = () => {
   const hash = window.location.hash
-  return ['#submit', '#login', '#my-songs'].includes(hash) || /^#edit\/[^/]+$/.test(hash) ? hash.slice(1) : 'catalog'
+  return ['#submit', '#login', '#my-songs'].includes(hash) || /^#edit\/[^/]+$/.test(hash) ? hash.slice(1) : (window.location.pathname.replace(/\/?$/, '/') === '/catalog/' ? 'catalog' : 'home')
 }
 const page = shallowRef(pageFromHash())
 const mySongsActive = computed(() => page.value === 'my-songs' || page.value.startsWith('edit/'))
@@ -82,40 +82,41 @@ onUnmounted(() => {
 const songs = shallowRef([])
 const loadingSongs = shallowRef(true)
 const songsError = shallowRef('')
-let unsubscribeSongs
-function loadSongs() {
-  unsubscribeSongs?.()
+async function loadSongs() {
   loadingSongs.value = true
   songsError.value = ''
-  unsubscribeSongs = subscribeSongs(records => {
-    songs.value = records.map((song, index) => ({ ...song,
-      color: ['sage', 'clay', 'sand', 'blue'][index % 4],
-      number: String(index + 1).padStart(2, '0'),
-    }))
-    loadingSongs.value = false
-  }, () => {
-    songsError.value = 'Unable to load songs. Check your connection and try again.'
-    loadingSongs.value = false
-  })
+  try {
+    const response = await fetch('/catalog-index.json')
+    if (!response.ok) throw new Error('Catalog unavailable')
+    songs.value = await response.json()
+  } catch { songsError.value = 'Unable to load the catalog. Check your connection and try again.' }
+  finally { loadingSongs.value = false }
 }
 onMounted(loadSongs)
-onUnmounted(() => unsubscribeSongs?.())
-const visibleSongs = computed(() => {
-  const term = query.value.trim().toLocaleLowerCase()
-  return term ? songs.value.filter(song => [song.title, song.film, song.composer, song.key].some(value => value.toLocaleLowerCase().includes(term))) : songs.value
-})
+const loadingDetail = shallowRef(false)
+const detailError = shallowRef('')
+let detailRequest = 0
+watch(path, async current => {
+  const request = ++detailRequest
+  selectedSong.value = null
+  const match = current.match(/^\/songs\/([^/]+)\/?$/)
+  if (!match) return
+  loadingDetail.value = true
+  detailError.value = ''
+  try {
+    const song = await loadSong(decodeURIComponent(match[1]))
+    if (request === detailRequest) selectedSong.value = song
+  } catch { if (request === detailRequest) detailError.value = 'Unable to load this song. Check your connection and try again.' }
+  finally { if (request === detailRequest) loadingDetail.value = false }
+}, { immediate: true })
 const privateTitles = { login: 'Login', submit: 'Submit a song', 'my-songs': 'My songs' }
 watchEffect(() => {
-  if (page.value !== 'catalog') updateHead(null, privateTitles[page.value] || 'Edit song')
-  else if (path.value === '/' || selectedSong.value) updateHead(selectedSong.value)
-  else if (!loadingSongs.value && !songsError.value) updateHead(null, 'Song not found')
+  if (!['catalog', 'home'].includes(page.value)) updateHead(null, privateTitles[page.value] || 'Edit song')
+  else if (selectedSong.value) updateHead(selectedSong.value)
+  else if (path.value === '/') updateHead()
+  else if (path.value.replace(/\/?$/, '/') === '/catalog/') updateHead(null, null, 'catalog')
+  else if (!loadingDetail.value && !detailError.value) updateHead(null, 'Song not found')
 })
-function openSong(song) {
-  path.value = songPath(song.id)
-  window.history.pushState(null, '', path.value)
-  acceptedHash = ''
-  window.scrollTo({ top: 0, behavior: 'smooth' })
-}
 function showCatalog() { menuOpen.value = false }
 </script>
 
@@ -127,13 +128,14 @@ function showCatalog() { menuOpen.value = false }
     <MySongs v-else-if="page === 'my-songs'" :user="user" :checking="checkingAuth" :notice="notice" />
     <EditSong v-else-if="page.startsWith('edit/')" :key="`${page}-${user?.uid || ''}`" :song-id="page.slice(5)" :user="user" :checking="checkingAuth" @dirty="editDirty = $event" @saved="songSaved" />
     <LoginPage v-else-if="page === 'login'" />
-    <main v-else-if="path !== '/' && !selectedSong" class="wrap detail-page">
-      <p v-if="loadingSongs" role="status">Loading song…</p>
-      <div v-else-if="songsError" role="alert">{{ songsError }} <button @click="loadSongs">Try again</button></div>
+    <main v-else-if="!selectedSong && !['/', '/catalog', '/catalog/'].includes(path)" class="wrap detail-page">
+      <p v-if="loadingDetail" role="status">Loading song…</p>
+      <div v-else-if="detailError" role="alert">{{ detailError }} <a :href="path">Try again</a></div>
       <h1 v-else>Song not found</h1>
-      <a href="/#catalog" class="back-link">Back to the catalog</a>
+      <a href="/catalog/" class="back-link">Back to the catalog</a>
     </main>
-    <CatalogView v-else-if="!selectedSong" v-model:query="query" :visible-songs="visibleSongs" :songs="songs" :loading-songs="loadingSongs" :songs-error="songsError" @load-songs="loadSongs" @open-song="openSong" />
+    <CatalogView v-else-if="!selectedSong && page === 'catalog'" :songs="songs" :loading="loadingSongs" :error="songsError" @retry="loadSongs" />
+    <HomeView v-else-if="!selectedSong" :songs="songs" :loading="loadingSongs" :error="songsError" @retry="loadSongs" />
 
     <SongDetail v-else :selected-song="selectedSong" @show-catalog="showCatalog" />
     <SiteFooter @show-catalog="showCatalog" />

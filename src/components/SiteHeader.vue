@@ -7,10 +7,10 @@ defineEmits(['showCatalog', 'toggleTheme', 'toggleMenu'])
 <template>
     <header class="site-header">
       <div class="header-inner wrap">
-        <a class="brand" href="/#top" @click="$emit('showCatalog')" aria-label="Tamil Chords Atlas home"><span class="brand-mark">த<span>✦</span></span><span class="brand-text">TAMIL CHORDS<strong>ATLAS</strong></span></a>
+        <a class="brand" href="/" @click="$emit('showCatalog')" aria-label="Tamil Chords Atlas home"><span class="brand-mark">த<span>✦</span></span><span class="brand-text">TAMIL CHORDS<strong>ATLAS</strong></span></a>
         <nav id="navigation" :class="{ open: menuOpen }" aria-label="Main navigation">
-          <a href="/#top" @click="$emit('showCatalog')">Home</a>
-          <a href="/#catalog" :class="{ active: page === 'catalog' }" :aria-current="page === 'catalog' ? 'page' : undefined" @click="$emit('showCatalog')">Catalog</a>
+          <a href="/" :class="{ active: page === 'home' }" :aria-current="page === 'home' ? 'page' : undefined" @click="$emit('showCatalog')">Home</a>
+          <a href="/catalog/" :class="{ active: page === 'catalog' }" :aria-current="page === 'catalog' ? 'page' : undefined" @click="$emit('showCatalog')">Catalog</a>
           <a v-if="user" href="/#my-songs" :class="{ active: mySongsActive }" :aria-current="page === 'my-songs' ? 'page' : undefined" @click="$emit('showCatalog')">My songs</a>
           <a href="/#submit" :class="{ active: page === 'submit' }" :aria-current="page === 'submit' ? 'page' : undefined" @click="$emit('showCatalog')">Submit a song</a>
           <a v-if="!user" href="/#login" :class="{ active: page === 'login' }" :aria-current="page === 'login' ? 'page' : undefined" @click="$emit('showCatalog')">Login</a>

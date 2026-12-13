@@ -1,5 +1,5 @@
 <script setup>
-import { ArrowUpRight } from '@lucide/vue'
+import { ArrowUpRight, HeartHandshake, Sparkles } from '@lucide/vue'
 import { onMounted, onUnmounted, shallowRef } from 'vue'
 import { onAuthStateChanged, signInWithEmailAndPassword, signOut } from 'firebase/auth'
 import { auth } from '../services/firebase'
@@ -49,7 +49,7 @@ async function logout() {
   <main class="wrap main-content login-page">
     <div class="page-heading">
       <div>
-        <div class="section-label">WELCOME BACK <span>✳</span></div>
+        <div class="section-label">WELCOME BACK <Sparkles :size="12" aria-hidden="true" /></div>
         <h1>Login to <em>the atlas.</em></h1>
         <p>Sign in to your account and keep the music going.</p>
       </div>
@@ -73,7 +73,7 @@ async function logout() {
         <button type="submit" :disabled="loading">{{ loading ? 'Signing in…' : 'Login' }} <ArrowUpRight :size="16" aria-hidden="true" /></button>
       </form>
       <aside class="invite-card">
-        <span class="invite-icon" aria-hidden="true">✳</span>
+        <HeartHandshake class="invite-icon" :size="28" aria-hidden="true" />
         <p class="section-label">A NOTE ON ACCOUNTS</p>
         <h2>Better together,<br /><em>by invitation.</em></h2>
         <p>New users can be added by invitation only. If you’d like to join, please reach out to an existing member.</p>

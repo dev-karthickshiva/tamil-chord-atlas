@@ -3,13 +3,13 @@ export const songPath = id => `/songs/${encodeURIComponent(id)}/`
 export const escapeHtml = value => String(value).replaceAll('&', '&amp;').replaceAll('<', '&lt;')
   .replaceAll('>', '&gt;').replaceAll('"', '&quot;')
 
-export function metadata(song) {
-  const name = song ? song.title : 'Tamil Song Chords & Lyrics'
+export function metadata(song, view = 'home') {
+  const name = song ? song.title : view === 'catalog' ? 'Browse Tamil Song Chords & Lyrics' : 'Tamil Song Chords & Lyrics'
   const title = `${name}${song ? ' Chords & Lyrics' : ''} | Tamil Chords Atlas`
   const description = song
     ? [`Play ${name} with chords and lyrics.`, song.film, song.composer, song.key && `Key of ${song.key}`].filter(Boolean).join(' · ')
     : 'Find Tamil song chords and lyrics by title, film, composer or key. Browse the collection and play along with chord sheets in Tamil and English.'
-  const url = origin + (song ? songPath(song.id) : '/')
+  const url = origin + (song ? songPath(song.id) : view === 'catalog' ? '/catalog/' : '/')
   const schema = {
     '@context': 'https://schema.org', '@type': song ? 'WebPage' : 'CollectionPage',
     name: title, description, url,
@@ -20,8 +20,8 @@ export function metadata(song) {
   return { title, description, url, schema }
 }
 
-export function headHtml(song) {
-  const { title, description, url, schema } = metadata(song)
+export function headHtml(song, view) {
+  const { title, description, url, schema } = metadata(song, view)
   return `<title data-seo>${escapeHtml(title)}</title>
     <meta data-seo name="description" content="${escapeHtml(description)}">
     <link data-seo rel="canonical" href="${escapeHtml(url)}">
@@ -33,9 +33,9 @@ export function headHtml(song) {
     <script data-seo type="application/ld+json">${JSON.stringify(schema).replaceAll('<', '\\u003c')}</script>`
 }
 
-export function updateHead(song, privateTitle) {
+export function updateHead(song, privateTitle, view) {
   document.head.querySelectorAll('[data-seo]').forEach(node => node.remove())
   document.head.insertAdjacentHTML('beforeend', privateTitle
     ? `<title data-seo>${escapeHtml(privateTitle)} | Tamil Chords Atlas</title><meta data-seo name="robots" content="noindex">`
-    : headHtml(song))
+    : headHtml(song, view))
 }

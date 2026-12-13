@@ -20,3 +20,12 @@ test('untrusted song fields stay inside text and JSON and omit author identity',
   assert.doesNotMatch(head, /<img|private-id/)
   assert.equal(JSON.parse(head.match(/application\/ld\+json">(.*?)<\/script>/s)[1]).about.name, title)
 })
+
+test('home and catalog have distinct public metadata', () => {
+  const home = metadata()
+  const catalog = metadata(null, 'catalog')
+  assert.equal(catalog.url, origin + '/catalog/')
+  assert.equal(catalog.schema.url, catalog.url)
+  assert.notEqual(catalog.title, home.title)
+  assert.match(headHtml(null, 'catalog'), /href="https:\/\/tamil-chord-atlas\.web\.app\/catalog\/"/)
+})

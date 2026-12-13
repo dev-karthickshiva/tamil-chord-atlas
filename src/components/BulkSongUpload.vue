@@ -1,6 +1,6 @@
 <script setup>
 import { computed, ref, shallowRef } from 'vue'
-import { Upload, FileMusic, CheckCircle2, AlertCircle, LoaderCircle, Trash2, ArrowRight } from '@lucide/vue'
+import { Upload, FileMusic, CheckCircle2, AlertCircle, LoaderCircle, Trash2, ArrowRight, Sparkles } from '@lucide/vue'
 import { auth } from '../services/firebase'
 import { newSongReference, saveSong } from '../services/songs'
 import { parseBulkSheet } from '../utils/bulkSheets'
@@ -64,7 +64,7 @@ async function submitAll() {
   <section class="bulk" aria-labelledby="bulk-heading" :aria-busy="busy">
     <div class="bulk-intro">
       <div>
-        <p class="eyebrow">SHARE MORE MUSIC <span aria-hidden="true">✳</span></p>
+        <p class="eyebrow">SHARE MORE MUSIC <Sparkles :size="12" aria-hidden="true" /></p>
         <h2 id="bulk-heading">Upload several songs</h2>
         <p class="intro-copy">Have song sheets ready? Add them together, review each file, and submit them to the atlas.</p>
       </div>

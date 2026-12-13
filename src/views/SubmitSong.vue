@@ -1,5 +1,5 @@
 <script setup>
-import { ArrowUpRight, Music2 } from '@lucide/vue'
+import { ArrowUpRight, Music2, Sparkles } from '@lucide/vue'
 import { onMounted, onUnmounted, shallowRef } from 'vue'
 import { onAuthStateChanged } from 'firebase/auth'
 import { auth } from '../services/firebase'
@@ -64,7 +64,7 @@ async function submitSong(sheet) {
     <div v-if="checking" class="access-card" role="status">Checking your session…</div>
     <div v-else-if="!user" class="access-layout">
       <section class="access-card" aria-labelledby="access-heading">
-        <p class="section-label">SHARE THE MUSIC <span>✳</span></p>
+        <p class="section-label">SHARE THE MUSIC <Sparkles :size="12" aria-hidden="true" /></p>
         <h2 id="access-heading">A song worth sharing<br /><em>starts with you.</em></h2>
         <p>Some songs stay with us long after the last note. A familiar melody, a favourite lyric, a chord that brings it all back.</p>
         <p>Sign in to prepare a chord sheet and help keep the music we love ready to play, one song at a time.</p>

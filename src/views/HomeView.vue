@@ -1,7 +1,7 @@
 <script setup>
 import SurpriseCard from '../components/SurpriseCard.vue'
 import MusicLoader from '../components/MusicLoader.vue'
-import { computed, shallowRef, watch, onUnmounted } from 'vue'
+import { computed, shallowRef, watch, onMounted, onUnmounted } from 'vue'
 import { selectFeaturedSong } from '../featuredSong'
 import { ArrowUpRight, Music2, Search } from '@lucide/vue'
 import { songPath } from '../seo'
@@ -10,10 +10,27 @@ const props = defineProps(['songs', 'loading', 'error'])
 defineEmits(['retry'])
 const query = shallowRef('')
 const searchOpen = shallowRef(false)
+const searchContainer = shallowRef(null)
 const searchResults = computed(() => query.value.trim() ? rankSongMatches(props.songs, query.value) : [])
 const showResults = computed(() => searchOpen.value && !!query.value.trim())
+let interactingWithResults = false
+let closeResultsTimer
 function closeSearchOnBlur(event) {
-  if (!event.currentTarget.contains(event.relatedTarget)) searchOpen.value = false
+  if (!interactingWithResults && !event.currentTarget.contains(event.relatedTarget)) searchOpen.value = false
+}
+function startResultsInteraction() {
+  clearTimeout(closeResultsTimer)
+  interactingWithResults = true
+}
+function finishResultsInteraction(event) {
+  const search = event.currentTarget.closest('.home-search')
+  closeResultsTimer = setTimeout(() => {
+    interactingWithResults = false
+    if (!search.contains(document.activeElement)) searchOpen.value = false
+  }, 0)
+}
+function closeSearchOnOutsidePointer(event) {
+  if (!searchContainer.value?.contains(event.target)) searchOpen.value = false
 }
 const featured = shallowRef(null)
 let refreshTimer
@@ -26,7 +43,12 @@ function refreshFeatured() {
   if (selection) refreshTimer = setTimeout(refreshFeatured, Math.max(0, selection.expiresAt - Date.now()))
 }
 watch(() => props.songs, refreshFeatured, { immediate: true })
-onUnmounted(() => clearTimeout(refreshTimer))
+onMounted(() => document.addEventListener('pointerdown', closeSearchOnOutsidePointer))
+onUnmounted(() => {
+  clearTimeout(refreshTimer)
+  clearTimeout(closeResultsTimer)
+  document.removeEventListener('pointerdown', closeSearchOnOutsidePointer)
+})
 const categories = field => [...new Set(props.songs.map(song => song[field]).filter(Boolean))].slice(0, 6)
 const categoryUrl = (category, value) => `/catalog/?${new URLSearchParams({ category, value })}`
 
@@ -34,9 +56,9 @@ const categoryUrl = (category, value) => `/catalog/?${new URLSearchParams({ cate
 <template>
   <main class="wrap discovery-page home-page">
     <div class="page-heading"><div><p class="section-label">YOUR TAMIL SONGBOOK</p><h1>Find a song. <em>Play it your way.</em></h1><p>Chords and lyrics for the Tamil music you love.</p></div></div>
-    <div class="home-search" @focusout="closeSearchOnBlur" @keydown.esc="searchOpen = false">
+    <div ref="searchContainer" class="home-search" @focusout="closeSearchOnBlur" @keydown.esc="searchOpen = false">
       <form class="search-bar" role="search" @submit.prevent="searchOpen = true"><Search :size="19" aria-hidden="true"/><label class="sr-only" for="home-search">Search songs</label><input id="home-search" v-model="query" type="search" placeholder="Search songs, films, composers or keys" :aria-expanded="showResults" aria-controls="home-search-results" @focus="searchOpen = true" @input="searchOpen = true"/><button class="search-submit" type="submit">Search <ArrowUpRight :size="16" aria-hidden="true"/></button></form>
-      <div v-if="showResults" id="home-search-results" class="home-search-results" aria-label="Search results">
+      <div v-if="showResults" id="home-search-results" class="home-search-results" aria-label="Search results" @pointerdown="startResultsInteraction" @pointerup="finishResultsInteraction" @pointercancel="interactingWithResults = false">
         <p v-if="loading" class="home-search-message" role="status">Loading songs…</p>
         <p v-else-if="error" class="home-search-message" role="status">Songs are unavailable. Please try again.</p>
         <template v-else>

@@ -1,13 +1,20 @@
 <script setup>
 import SurpriseCard from '../components/SurpriseCard.vue'
 import MusicLoader from '../components/MusicLoader.vue'
-import { shallowRef, watch, onUnmounted } from 'vue'
+import { computed, shallowRef, watch, onUnmounted } from 'vue'
 import { selectFeaturedSong } from '../featuredSong'
 import { ArrowUpRight, Music2, Search } from '@lucide/vue'
 import { songPath } from '../seo'
+import { rankSongMatches } from '../songSearch'
 const props = defineProps(['songs', 'loading', 'error'])
 defineEmits(['retry'])
 const query = shallowRef('')
+const searchOpen = shallowRef(false)
+const searchResults = computed(() => query.value.trim() ? rankSongMatches(props.songs, query.value) : [])
+const showResults = computed(() => searchOpen.value && !!query.value.trim())
+function closeSearchOnBlur(event) {
+  if (!event.currentTarget.contains(event.relatedTarget)) searchOpen.value = false
+}
 const featured = shallowRef(null)
 let refreshTimer
 function refreshFeatured() {
@@ -27,7 +34,18 @@ const categoryUrl = (category, value) => `/catalog/?${new URLSearchParams({ cate
 <template>
   <main class="wrap discovery-page home-page">
     <div class="page-heading"><div><p class="section-label">YOUR TAMIL SONGBOOK</p><h1>Find a song. <em>Play it your way.</em></h1><p>Chords and lyrics for the Tamil music you love.</p></div></div>
-    <form class="search-bar" action="/catalog/"><Search :size="19" aria-hidden="true"/><label class="sr-only" for="home-search">Search songs</label><input id="home-search" v-model="query" name="q" type="search" placeholder="Search songs, films, composers or keys"/><button class="search-submit" type="submit">Search <ArrowUpRight :size="16" aria-hidden="true"/></button></form>
+    <div class="home-search" @focusout="closeSearchOnBlur" @keydown.esc="searchOpen = false">
+      <form class="search-bar" role="search" @submit.prevent="searchOpen = true"><Search :size="19" aria-hidden="true"/><label class="sr-only" for="home-search">Search songs</label><input id="home-search" v-model="query" type="search" placeholder="Search songs, films, composers or keys" :aria-expanded="showResults" aria-controls="home-search-results" @focus="searchOpen = true" @input="searchOpen = true"/><button class="search-submit" type="submit">Search <ArrowUpRight :size="16" aria-hidden="true"/></button></form>
+      <div v-if="showResults" id="home-search-results" class="home-search-results" aria-label="Search results">
+        <p v-if="loading" class="home-search-message" role="status">Loading songs…</p>
+        <p v-else-if="error" class="home-search-message" role="status">Songs are unavailable. Please try again.</p>
+        <template v-else>
+          <p class="home-search-message" role="status">{{ searchResults.length }} {{ searchResults.length === 1 ? 'song' : 'songs' }} found</p>
+          <a v-for="song in searchResults" :key="song.id" :href="songPath(song.id)" class="home-search-result"><span><strong>{{ song.title }}</strong><small>{{ [song.film, song.composer, song.key && `Key of ${song.key}`].filter(Boolean).join(' · ') }}</small></span><ArrowUpRight :size="18" aria-hidden="true"/></a>
+          <p v-if="!searchResults.length" class="home-search-message">Try another song, film, composer or key.</p>
+        </template>
+      </div>
+    </div>
     <MusicLoader v-if="loading">Loading songs…</MusicLoader>
       <div v-else-if="error" class="empty-state" role="alert"><p>{{ error }}</p><button @click="$emit('retry')">Try again</button></div>
     <template v-else><div class="home-grid"><section v-if="featured" class="featured-card"><p class="section-label">FEATURED SONG</p><span class="featured-symbol" aria-hidden="true">♫</span><h2>{{ featured.title }}</h2><p>{{ [featured.film, featured.composer, featured.key && `Key of ${featured.key}`].filter(Boolean).join(' · ') }}</p><a :href="songPath(featured.id)" class="featured-link">View chords <ArrowUpRight :size="17" aria-hidden="true"/></a></section>

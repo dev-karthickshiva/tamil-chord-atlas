@@ -18,7 +18,7 @@ export function subscribeSongs(onSongs, onError) {
   return onSnapshot(catalogQuery(db), { includeMetadataChanges: true }, snapshot => {
     // Pending writes are not published until acknowledged by the backend.
     if (snapshot.metadata.hasPendingWrites) return
-    onSongs(snapshot.docs.map(document => ({ ...document.data(), id: document.id })))
+    onSongs(snapshot.docs.map(document => ({ ...document.data(), id: document.id })), snapshot.metadata.fromCache)
   }, onError)
 }
 

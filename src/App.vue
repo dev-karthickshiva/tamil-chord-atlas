@@ -7,7 +7,7 @@ import SiteFooter from './components/SiteFooter.vue'
 import CatalogView from './views/CatalogView.vue'
 import HomeView from './views/HomeView.vue'
 import SongDetail from './views/SongDetail.vue'
-import { loadPublicSong } from './services/songs'
+import { loadPublicSong, subscribeSongs } from './services/songs'
 import { usePwa } from './composables/usePwa'
 import SubmitSong from './views/SubmitSong.vue'
 import MySongs from './views/MySongs.vue'
@@ -86,18 +86,32 @@ const songs = shallowRef([])
 const loadingSongs = shallowRef(true)
 const songsError = shallowRef('')
 const cachedCatalog = shallowRef(false)
+let unsubscribeSongs
 async function loadSongs() {
+  unsubscribeSongs?.()
   loadingSongs.value = true
   songsError.value = ''
+  let receivedLive = false
   try {
     const response = await fetch('/catalog-index.json')
     if (!response.ok) throw new Error('Catalog unavailable')
-    cachedCatalog.value = response.headers.get('X-Atlas-Cached') === 'true'
+    cachedCatalog.value = true
     songs.value = await response.json()
-  } catch { songsError.value = 'Unable to load the catalog. Check your connection and try again.' }
-  finally { loadingSongs.value = false }
+  } catch { /* The live catalog can still load. */ }
+  unsubscribeSongs = subscribeSongs((items, fromCache) => {
+    if (fromCache && !receivedLive) return
+    receivedLive = !fromCache || receivedLive
+    songs.value = items
+    cachedCatalog.value = fromCache
+    loadingSongs.value = false
+  }, () => {
+    if (!songs.value.length) songsError.value = 'Unable to load the catalog. Check your connection and try again.'
+    loadingSongs.value = false
+  })
+  if (songs.value.length || !navigator.onLine) loadingSongs.value = false
 }
 onMounted(loadSongs)
+onUnmounted(() => unsubscribeSongs?.())
 const loadingDetail = shallowRef(false)
 const detailError = shallowRef('')
 const cachedDetail = shallowRef(false)

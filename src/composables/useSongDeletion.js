@@ -5,7 +5,7 @@ export function useSongDeletion() {
   const deleting = shallowRef('')
   const deleteError = shallowRef('')
   async function removeSong(song) {
-    if (deleting.value || !window.confirm(`Delete “${song.title}”? This cannot be undone. The public catalog will refresh with the next site build.`)) return
+    if (deleting.value || !window.confirm(`Delete “${song.title}”? This cannot be undone. The public catalog will update after deletion.`)) return
     deleting.value = song.id
     deleteError.value = ''
     try {

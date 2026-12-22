@@ -101,3 +101,19 @@ test('only the owner may delete a song', async () => {
   await assertSucceeds(deleteDoc(ref))
   assert.equal((await getDoc(doc(publicDb, 'songs', 'deletable'))).exists(), false)
 })
+
+test('request inbox is private and clients cannot write requests or rate limits', async () => {
+  await environment.withSecurityRulesDisabled(async context => {
+    await setDoc(doc(context.firestore('catalog'), 'songRequests', 'private'), { title: 'Test', email: 'private@example.com', createdAt: serverTimestamp() })
+  })
+  const admin = environment.authenticatedContext('admin', { email: 'me@karthickshiva.dev', email_verified: true }).firestore('catalog')
+  const unverified = environment.authenticatedContext('unverified', { email: 'me@karthickshiva.dev', email_verified: false }).firestore('catalog')
+  const other = environment.authenticatedContext('other', { email: 'other@example.com', email_verified: true }).firestore('catalog')
+  const anonymous = environment.unauthenticatedContext().firestore('catalog')
+  await assertSucceeds(getDocs(query(collection(admin, 'songRequests'), orderBy('createdAt', 'desc'))))
+  for (const db of [unverified, other, anonymous]) await assertFails(getDocs(collection(db, 'songRequests')))
+  for (const db of [admin, other, anonymous]) {
+    await assertFails(setDoc(doc(db, 'songRequests', 'forged'), { title: 'Spam' }))
+    await assertFails(setDoc(doc(db, 'requestLimits', 'forged'), { count: 0 }))
+  }
+})

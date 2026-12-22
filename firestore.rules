@@ -36,5 +36,10 @@ service cloud.firestore {
         && request.resource.data.submittedAt == resource.data.submittedAt;
       allow delete: if isAuthenticated() && resource.data.submittedBy == request.auth.uid;
     }
+    match /songRequests/{requestId} {
+      allow read: if isAuthenticated() && request.auth.token.email_verified == true
+        && request.auth.token.email == 'me@karthickshiva.dev';
+      allow write: if false;
+    }
   }
 }

@@ -28,3 +28,20 @@ Firebase runs the tests and production build before publishing, including a fres
 ## Offline use
 
 Install the app using your browser's install control. After an online visit, the most recently loaded catalog and up to 50 previously viewed public songs are available offline; saved copies can be out of date or removed by the browser. Sign-in and song changes require a connection. When an app update is ready, use **Update now** after finishing any work in the editor.
+
+### Song-request Turnstile
+
+The `/request/` page uses a managed Turnstile widget for
+`tamilchordatlas.in`. The `request-worker/` Cloudflare Worker verifies tokens,
+stores submissions in a free-tier D1 database, and serves the administrator
+inbox only after validating the existing verified Firebase identity. Firebase
+Hosting, the chord catalog and Firebase sign-in are unchanged. Do not deploy
+the legacy Firebase Functions prototype in `functions/`.
+
+Configure `VITE_TURNSTILE_SITE_KEY` and `VITE_REQUEST_API_URL` before building
+Hosting. The production Worker needs the Turnstile secret as
+`TURNSTILE_SECRET`, and a separate random `REQUEST_RATE_SECRET`, both as
+Worker secrets, never as Vite settings. Apply the D1 migrations before live
+deployment. With Worker dependencies installed, run
+`node --test tests/requestWorker.test.js tests/turnstile.test.js` for the
+request storage and verification tests.

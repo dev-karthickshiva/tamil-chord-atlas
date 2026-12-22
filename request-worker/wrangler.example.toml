@@ -1,0 +1,14 @@
+name = "tamil-chord-atlas-requests"
+main = "index.js"
+compatibility_date = "2026-12-20"
+workers_dev = true
+preview_urls = false
+
+[vars]
+ADMIN_EMAIL = "me@karthickshiva.dev"
+
+[[d1_databases]]
+binding = "REQUEST_DB"
+database_name = "tamil-chord-atlas-requests"
+database_id = "REPLACE_WITH_CREATED_D1_DATABASE_ID"
+migrations_dir = "migrations"

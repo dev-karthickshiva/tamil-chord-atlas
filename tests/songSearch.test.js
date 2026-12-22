@@ -1,6 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { rankSongMatches } from '../src/songSearch.js'
+import { exactTitleMatches, rankSongMatches } from '../src/songSearch.js'
 
 test('ranks matches by category, field and original order before pagination', () => {
   const songs = [
@@ -14,4 +14,11 @@ test('ranks matches by category, field and original order before pagination', ()
   assert.equal(result.length, 16)
   assert.equal(rankSongMatches(songs, '  '), songs)
   assert.deepEqual(rankSongMatches(songs, 'missing'), [])
+})
+
+test('exact title matches ignore case, spacing and Unicode composition without conflating different titles', () => {
+  const songs = [{ title: 'Café Song' }, { title: 'Cafe Song' }, { title: 'Café Song (Reprise)' }, { title: 'தமிழ்' }]
+  assert.deepEqual(exactTitleMatches(songs, '  CAFE\u0301   SONG '), [songs[0]])
+  assert.deepEqual(exactTitleMatches(songs, 'தமிழ்'), [songs[3]])
+  assert.deepEqual(exactTitleMatches(songs, '  '), [])
 })

@@ -53,6 +53,14 @@ test('startup status stays separate from crawlable public content', () => {
   assert.ok(page.includes(headHtml(null, 'catalog')))
 })
 
+test('request page has distinct public metadata', () => {
+  const page = metadata(null, 'request')
+  assert.equal(page.url, origin + '/request/')
+  assert.equal(page.schema.url, page.url)
+  assert.equal(page.schema['@type'], 'WebPage')
+  assert.match(page.title, /Request Tamil Song Chords/)
+})
+
 test('public metadata consistently uses the product name', () => {
   for (const [song, view] of [[null, 'home'], [null, 'catalog'], [{ id: 'abc', title: 'Song' }, undefined]]) {
     const page = metadata(song, view)

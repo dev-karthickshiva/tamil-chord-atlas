@@ -4,3 +4,11 @@ dist/
 
 .firebase/
 *-debug.log
+
+.env.local
+.env.*.local
+.secret.local
+
+.wrangler/
+.dev.vars
+.dev.vars.*

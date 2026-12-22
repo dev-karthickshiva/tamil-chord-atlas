@@ -13,6 +13,7 @@ import SubmitSong from './views/SubmitSong.vue'
 import MySongs from './views/MySongs.vue'
 import EditSong from './views/EditSong.vue'
 import LoginPage from './views/LoginPage.vue'
+import RequestZone from './views/RequestZone.vue'
 import { onAuthStateChanged } from 'firebase/auth'
 import { auth } from './services/firebase'
 
@@ -44,7 +45,7 @@ function toggleTheme() {
 }
 const pageFromHash = () => {
   const hash = window.location.hash
-  return ['#submit', '#login', '#my-songs'].includes(hash) || /^#edit\/[^/]+$/.test(hash) ? hash.slice(1) : (window.location.pathname.replace(/\/?$/, '/') === '/catalog/' ? 'catalog' : 'home')
+  return ['#submit', '#login', '#my-songs', '#requests-admin'].includes(hash) || /^#edit\/[^/]+$/.test(hash) ? hash.slice(1) : (window.location.pathname.replace(/\/?$/, '/') === '/catalog/' ? 'catalog' : window.location.pathname.replace(/\/?$/, '/') === '/request/' ? 'request' : 'home')
 }
 const page = shallowRef(pageFromHash())
 const mySongsActive = computed(() => page.value === 'my-songs' || page.value.startsWith('edit/'))
@@ -130,9 +131,10 @@ watch(path, async current => {
   } catch { if (request === detailRequest) detailError.value = 'Unable to load this song. Check your connection and try again.' }
   finally { if (request === detailRequest) loadingDetail.value = false }
 }, { immediate: true })
-const privateTitles = { login: 'Login', submit: 'Submit a song', 'my-songs': 'My songs' }
+const privateTitles = { login: 'Login', submit: 'Submit a song', 'my-songs': 'My songs', 'requests-admin': 'Song requests' }
 watchEffect(() => {
-  if (!['catalog', 'home'].includes(page.value)) updateHead(null, privateTitles[page.value] || 'Edit song')
+  if (page.value === 'request') updateHead(null, null, 'request')
+  else if (!['catalog', 'home'].includes(page.value)) updateHead(null, privateTitles[page.value] || 'Edit song')
   else if (selectedSong.value) updateHead(selectedSong.value)
   else if (path.value === '/') updateHead()
   else if (path.value.replace(/\/?$/, '/') === '/catalog/') updateHead(null, null, 'catalog')
@@ -156,6 +158,7 @@ function showCatalog() { menuOpen.value = false }
     <MySongs v-else-if="page === 'my-songs'" :user="user" :checking="checkingAuth" :notice="notice" />
     <EditSong v-else-if="page.startsWith('edit/')" :key="`${page}-${user?.uid || ''}`" :song-id="page.slice(5)" :user="user" :checking="checkingAuth" @dirty="editDirty = $event" @saved="songSaved" />
     <LoginPage v-else-if="page === 'login'" />
+    <RequestZone v-else-if="page === 'request' || page === 'requests-admin'" :key="`${page}-${user?.uid || ''}-${checkingAuth}`" :admin="page === 'requests-admin'" :user="user" :songs="songs" :loading="loadingSongs" :error="songsError" />
     <main v-else-if="!selectedSong && !['/', '/catalog', '/catalog/'].includes(path)" class="wrap detail-page">
       <MusicLoader v-if="loadingDetail">Loading song…</MusicLoader>
       <div v-else-if="detailError" role="alert">{{ detailError }} <a :href="path">Try again</a></div>

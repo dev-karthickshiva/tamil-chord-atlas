@@ -11,14 +11,14 @@ export function songDetailsHtml(song) {
 export const llmsText = () => `# Tamil Chord Atlas\n\n> Tamil song chords and lyrics, searchable by title, film, composer, or key.\n\n- [Home](${origin}/): Find Tamil song chord sheets.\n- [Catalog](${origin}/catalog/): Browse public songs.\n- [Sitemap](${origin}/sitemap.xml): Discover public pages.\n`
 
 export function metadata(song, view = 'home') {
-  const name = song ? song.title : view === 'catalog' ? 'Browse Tamil Song Chords & Lyrics' : 'Tamil Song Chords & Lyrics'
+  const name = song ? song.title : view === 'catalog' ? 'Browse Tamil Song Chords & Lyrics' : view === 'request' ? 'Request Tamil Song Chords' : 'Tamil Song Chords & Lyrics'
   const title = `${name}${song ? ' Chords & Lyrics' : ''} | Tamil Chord Atlas`
   const description = song
     ? [`Play ${name} with chords and lyrics.`, song.film, song.composer, song.key && `Key of ${song.key}`].filter(Boolean).join(' · ')
-    : 'Find Tamil song chords and lyrics by title, film, composer or key. Browse the collection and play along with chord sheets in Tamil and English.'
-  const url = origin + (song ? songPath(song.id) : view === 'catalog' ? '/catalog/' : '/')
+    : view === 'request' ? 'Request a Tamil song chord sheet or find it in the Tamil Chord Atlas catalog.' : 'Find Tamil song chords and lyrics by title, film, composer or key. Browse the collection and play along with chord sheets in Tamil and English.'
+  const url = origin + (song ? songPath(song.id) : view === 'catalog' ? '/catalog/' : view === 'request' ? '/request/' : '/')
   const schema = {
-    '@context': 'https://schema.org', '@type': song ? 'WebPage' : 'CollectionPage',
+    '@context': 'https://schema.org', '@type': song || view === 'request' ? 'WebPage' : 'CollectionPage',
     name: title, description, url,
     isPartOf: { '@type': 'WebSite', name: 'Tamil Chord Atlas', url: origin + '/' },
     ...(song && { about: { '@type': 'MusicComposition', name: song.title,

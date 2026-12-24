@@ -1,5 +1,7 @@
 <script setup>
 import { computed, onMounted, onUnmounted, shallowRef } from 'vue'
+import { sendEmailVerification } from 'firebase/auth'
+import { requestAdminEmail } from '../services/firebase'
 import { exactTitleMatches, rankSongMatches } from '../songSearch'
 import { songPath } from '../seo'
 import { loadTurnstile } from '../services/turnstile'
@@ -15,6 +17,10 @@ const message = shallowRef('')
 const serverMatches = shallowRef([])
 const requests = shallowRef([])
 const inboxError = shallowRef('')
+const inboxLoading = shallowRef(false)
+const needsVerification = shallowRef(false)
+const sendingVerification = shallowRef(false)
+const verificationMessage = shallowRef('')
 const siteKey = import.meta.env.VITE_TURNSTILE_SITE_KEY?.trim()
 const requestUrl = import.meta.env.VITE_REQUEST_API_URL?.trim()
 const captchaProblem = shallowRef('')
@@ -56,19 +62,48 @@ function retryVerification() {
     try { window.turnstile.reset(widget) } catch { verificationError() }
   } else loadWidget()
 }
-onMounted(async () => {
-  if (props.admin) {
-    if (!props.user) return
-    try {
-      if (!requestUrl) throw new Error('Request service unavailable')
-      const idToken = await props.user.getIdToken()
-      const result = await fetch(requestUrl, { headers: { Authorization: 'Bearer ' + idToken } })
-      if (!result.ok) throw new Error('Unable to load requests')
-      requests.value = (await result.json()).requests
-    } catch { inboxError.value = 'Unable to load requests. Sign in with the administrator account and try again.' }
+async function loadInbox() {
+  if (!props.user || inboxLoading.value) return
+  if (props.user.email !== requestAdminEmail) {
+    inboxError.value = 'Sign in with the administrator account to view requests.'
     return
   }
-  loadWidget()
+  inboxLoading.value = true
+  inboxError.value = ''
+  try {
+    const { token: idToken, claims } = await props.user.getIdTokenResult(true)
+    needsVerification.value = claims.email_verified !== true
+    if (needsVerification.value) return
+    if (!requestUrl) throw new Error('Request service unavailable')
+    const response = await fetch(requestUrl, { headers: { Authorization: 'Bearer ' + idToken } })
+    if (response.status === 403) {
+      inboxError.value = 'The request service denied access to the inbox.'
+      return
+    }
+    if (!response.ok) throw new Error('Unable to load requests')
+    requests.value = (await response.json()).requests
+  } catch {
+    inboxError.value = 'Unable to load requests right now. Try again in a moment.'
+  } finally {
+    inboxLoading.value = false
+  }
+}
+async function sendVerification() {
+  if (sendingVerification.value) return
+  sendingVerification.value = true
+  verificationMessage.value = ''
+  try {
+    await sendEmailVerification(props.user)
+    verificationMessage.value = 'Check your inbox for the verification link, then select Check verification.'
+  } catch {
+    verificationMessage.value = 'Unable to send the verification email. Try again in a moment.'
+  } finally {
+    sendingVerification.value = false
+  }
+}
+onMounted(() => {
+  if (props.admin) loadInbox()
+  else loadWidget()
 })
 onUnmounted(() => {
   if (widget !== undefined) window.turnstile?.remove(widget)
@@ -99,9 +134,17 @@ async function submit() {
     <div class="page-heading"><div><h1>{{ admin ? 'Song requests' : 'Request a song' }}</h1><p>{{ admin ? 'Requests from the community.' : 'Looking for a chord sheet? Tell us what you would like to play.' }}</p></div></div>
     <template v-if="admin">
       <p v-if="!user">Sign in with the administrator account to view requests. <a href="/#login">Login</a></p>
+      <template v-else-if="needsVerification">
+        <p>Verify {{ user.email }} to view song requests.</p>
+        <button class="text-button" type="button" :disabled="sendingVerification || inboxLoading" @click="sendVerification">Send verification email</button>
+        <button class="text-button" type="button" :disabled="sendingVerification || inboxLoading" @click="loadInbox">Check verification</button>
+        <p v-if="verificationMessage" role="status">{{ verificationMessage }}</p>
+      </template>
+      <p v-else-if="inboxLoading" role="status">Loading requests…</p>
       <p v-else-if="inboxError" role="alert">{{ inboxError }}</p>
       <p v-else-if="!requests.length">No requests found.</p>
       <ul v-else class="request-list"><li v-for="item in requests" :key="item.id"><strong>{{ item.title }}</strong><span v-if="item.film"> · {{ item.film }}</span><p v-if="item.email">{{ item.email }}</p><p>{{ new Date(item.createdAt).toLocaleString() }}</p></li></ul>
+      <p v-if="needsVerification && inboxError" role="alert">{{ inboxError }}</p>
     </template>
     <form v-else class="request-form" @submit.prevent="submit">
       <label for="request-title">Song title</label><input id="request-title" v-model="title" maxlength="150" required @input="serverMatches = []; message = ''" />

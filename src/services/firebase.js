@@ -18,6 +18,7 @@ if (import.meta.env.PROD && import.meta.env.VITE_AUTH_EMULATOR !== 'true' && imp
 }
 
 export const auth = getAuth(app)
+export const requestAdminEmail = 'me@karthickshiva.dev'
 if (import.meta.env.VITE_AUTH_EMULATOR === 'true') {
   connectAuthEmulator(auth, 'http://127.0.0.1:9099', { disableWarnings: true })
 }

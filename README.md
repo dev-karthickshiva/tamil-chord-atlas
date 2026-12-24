@@ -45,3 +45,7 @@ Worker secrets, never as Vite settings. Apply the D1 migrations before live
 deployment. With Worker dependencies installed, run
 `node --test tests/requestWorker.test.js tests/turnstile.test.js` for the
 request storage and verification tests.
+
+## Instagram reel template
+
+Use the [Instagram reel template](templates/instagram-reel/README.md) to create a silent, single-page lyrics-and-chords reel with Tamil Chord Atlas branding from supplied song text.

@@ -14,6 +14,8 @@ import MySongs from './views/MySongs.vue'
 import EditSong from './views/EditSong.vue'
 import LoginPage from './views/LoginPage.vue'
 import RequestZone from './views/RequestZone.vue'
+import PrivacyPolicy from './views/PrivacyPolicy.vue'
+import { privacyPolicy } from './privacy.js'
 import { onAuthStateChanged } from 'firebase/auth'
 import { auth } from './services/firebase'
 
@@ -45,7 +47,8 @@ function toggleTheme() {
 }
 const pageFromHash = () => {
   const hash = window.location.hash
-  return ['#submit', '#login', '#my-songs', '#requests-admin'].includes(hash) || /^#edit\/[^/]+$/.test(hash) ? hash.slice(1) : (window.location.pathname.replace(/\/?$/, '/') === '/catalog/' ? 'catalog' : window.location.pathname.replace(/\/?$/, '/') === '/request/' ? 'request' : 'home')
+  const publicPath = window.location.pathname.replace(/\/?$/, '/')
+  return ['#submit', '#login', '#my-songs', '#requests-admin'].includes(hash) || /^#edit\/[^/]+$/.test(hash) ? hash.slice(1) : (publicPath === '/catalog/' ? 'catalog' : publicPath === '/request/' ? 'request' : publicPath === privacyPolicy.path ? 'privacy' : 'home')
 }
 const page = shallowRef(pageFromHash())
 const mySongsActive = computed(() => page.value === 'my-songs' || page.value.startsWith('edit/'))
@@ -133,7 +136,7 @@ watch(path, async current => {
 }, { immediate: true })
 const privateTitles = { login: 'Login', submit: 'Submit a song', 'my-songs': 'My songs', 'requests-admin': 'Song requests' }
 watchEffect(() => {
-  if (page.value === 'request') updateHead(null, null, 'request')
+  if (page.value === 'request' || page.value === 'privacy') updateHead(null, null, page.value)
   else if (!['catalog', 'home'].includes(page.value)) updateHead(null, privateTitles[page.value] || 'Edit song')
   else if (selectedSong.value) updateHead(selectedSong.value)
   else if (path.value === '/') updateHead()
@@ -158,6 +161,7 @@ function showCatalog() { menuOpen.value = false }
     <MySongs v-else-if="page === 'my-songs'" :user="user" :checking="checkingAuth" :notice="notice" />
     <EditSong v-else-if="page.startsWith('edit/')" :key="`${page}-${user?.uid || ''}`" :song-id="page.slice(5)" :user="user" :checking="checkingAuth" @dirty="editDirty = $event" @saved="songSaved" />
     <LoginPage v-else-if="page === 'login'" />
+    <PrivacyPolicy v-else-if="page === 'privacy'" />
     <RequestZone v-else-if="page === 'request' || page === 'requests-admin'" :key="`${page}-${user?.uid || ''}-${checkingAuth}`" :admin="page === 'requests-admin'" :user="user" :songs="songs" :loading="loadingSongs" :error="songsError" />
     <main v-else-if="!selectedSong && !['/', '/catalog', '/catalog/'].includes(path)" class="wrap detail-page">
       <MusicLoader v-if="loadingDetail">Loading song…</MusicLoader>

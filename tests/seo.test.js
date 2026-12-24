@@ -1,7 +1,8 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
-import { publicPageHtml, headHtml, metadata, origin, songPath, songDetailsHtml, llmsText } from '../src/seo.js'
+import { publicPageHtml, headHtml, metadata, origin, songPath, songDetailsHtml, llmsText, privacyPolicyHtml, escapeHtml } from '../src/seo.js'
+import { privacyPolicy } from '../src/privacy.js'
 
 test('public discovery text uses labeled, escaped public facts', () => {
   const details = songDetailsHtml({ film: '<Film>', composer: 'Composer', key: 'Am', submittedBy: 'private-id' })
@@ -49,8 +50,24 @@ test('startup status stays separate from crawlable public content', () => {
   const body = '<h1>Browse all songs</h1><a href="/songs/abc/">Song</a>'
   const page = publicPageHtml(template, body, null, 'catalog')
   assert.match(page, /id="startup"[^>]+role="status"[^>]+data-nosnippet/)
-  assert.ok(page.includes(`<div id="app"><main class="snapshot">${body}</main></div>`))
+  assert.ok(page.includes(`<div id="app"><main class="snapshot">${body}</main>`))
+  assert.match(page, /<footer class="snapshot"><a href="\/privacy\/">Privacy policy<\/a><\/footer>/)
   assert.ok(page.includes(headHtml(null, 'catalog')))
+})
+
+test('generated public pages retain one async AdSense loader and matching authorized seller', () => {
+  const template = readFileSync(new URL('../index.html', import.meta.url), 'utf8')
+  const publisher = template.match(/name="google-adsense-account" content="ca-(pub-\d+)"/)[1]
+  assert.equal(readFileSync(new URL('../public/ads.txt', import.meta.url), 'utf8').trim(),
+    `google.com, ${publisher}, DIRECT, f08c47fec0942fa0`)
+  for (const [song, view] of [[null, undefined], [null, 'catalog'], [null, 'request'], [null, 'privacy'], [{ id: 'abc', title: 'Song' }, undefined]]) {
+    const page = publicPageHtml(template, '<h1>Public content</h1>', song, view)
+    const head = page.split('</head>')[0]
+    assert.equal((head.match(/pagead\/js\/adsbygoogle\.js/g) || []).length, 1)
+    assert.ok(head.includes(`<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-${publisher}" crossorigin="anonymous"></script>`))
+    assert.ok(page.includes('<h1>Public content</h1>'))
+    assert.ok(page.includes(headHtml(song, view)))
+  }
 })
 
 test('request page has distinct public metadata', () => {
@@ -61,8 +78,29 @@ test('request page has distinct public metadata', () => {
   assert.match(page.title, /Request Tamil Song Chords/)
 })
 
+test('privacy page publishes the shared policy with its own canonical URL and WebPage schema', () => {
+  const page = metadata(null, 'privacy')
+  assert.equal(page.title, 'Privacy Policy | Tamil Chord Atlas')
+  assert.equal(page.description, privacyPolicy.summary)
+  assert.equal(page.url, origin + privacyPolicy.path)
+  assert.equal(page.schema['@type'], 'WebPage')
+  assert.equal(page.schema.url, page.url)
+  assert.equal(page.schema.dateModified, privacyPolicy.updated)
+  assert.equal(page.schema.about, undefined)
+  const template = readFileSync(new URL('../index.html', import.meta.url), 'utf8')
+  const html = publicPageHtml(template, privacyPolicyHtml(), null, 'privacy')
+  assert.match(html, /<h1>Privacy Policy<\/h1>/)
+  assert.match(html, /<link data-seo rel="canonical" href="https:\/\/tamilchordatlas.in\/privacy\/">/)
+  assert.doesNotMatch(html, /name="robots" content="noindex"/)
+  for (const section of privacyPolicy.sections) {
+    assert.ok(html.includes(`<h2 id="${section.id}">${escapeHtml(section.title)}</h2>`))
+    for (const paragraph of section.paragraphs) assert.ok(html.includes(escapeHtml(paragraph)))
+    for (const link of section.links || []) assert.ok(html.includes(`href="${escapeHtml(link.href)}"`))
+  }
+})
+
 test('public metadata consistently uses the product name', () => {
-  for (const [song, view] of [[null, 'home'], [null, 'catalog'], [{ id: 'abc', title: 'Song' }, undefined]]) {
+  for (const [song, view] of [[null, 'home'], [null, 'catalog'], [null, 'privacy'], [{ id: 'abc', title: 'Song' }, undefined]]) {
     const page = metadata(song, view)
     assert.match(page.title, /\| Tamil Chord Atlas$/)
     assert.equal(page.schema.name, page.title)

@@ -1,7 +1,7 @@
 <script setup>
 import SurpriseCard from '../components/SurpriseCard.vue'
 import MusicLoader from '../components/MusicLoader.vue'
-import { computed, shallowRef, watch, onMounted, onUnmounted } from 'vue'
+import { computed, shallowRef, onMounted, onUnmounted } from 'vue'
 import { selectFeaturedSong } from '../featuredSong'
 import { ArrowUpRight, Music2, Search } from '@lucide/vue'
 import { songPath } from '../seo'
@@ -21,23 +21,12 @@ function closeSearchOnBlur(event) {
 function closeSearchOnOutsidePointer(event) {
   if (!searchContainer.value?.contains(event.target)) searchOpen.value = false
 }
-const featured = shallowRef(null)
-let refreshTimer
-function refreshFeatured() {
-  clearTimeout(refreshTimer)
-  let storage
-  try { storage = window.localStorage } catch { /* Storage may be unavailable. */ }
-  const selection = selectFeaturedSong(props.songs, storage)
-  featured.value = selection?.song ?? null
-  if (selection) refreshTimer = setTimeout(refreshFeatured, Math.max(0, selection.expiresAt - Date.now()))
-}
-watch(() => props.songs, refreshFeatured, { immediate: true })
+const featured = computed(() => selectFeaturedSong(props.songs))
 onMounted(() => {
   document.addEventListener('pointerdown', closeSearchOnOutsidePointer)
   document.addEventListener('touchstart', closeSearchOnOutsidePointer, { passive: true })
 })
 onUnmounted(() => {
-  clearTimeout(refreshTimer)
   document.removeEventListener('pointerdown', closeSearchOnOutsidePointer)
   document.removeEventListener('touchstart', closeSearchOnOutsidePointer)
 })

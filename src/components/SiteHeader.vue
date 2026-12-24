@@ -1,6 +1,7 @@
 <script setup>
 import AccountMenu from './AccountMenu.vue'
 import { Menu, Moon, Sun, X } from '@lucide/vue'
+import { requestAdminEmail } from '../services/firebase'
 defineProps(['user', 'page', 'mySongsActive', 'menuOpen', 'theme'])
 defineEmits(['showCatalog', 'toggleTheme', 'toggleMenu'])
 </script>
@@ -12,7 +13,7 @@ defineEmits(['showCatalog', 'toggleTheme', 'toggleMenu'])
           <a href="/" :class="{ active: page === 'home' }" :aria-current="page === 'home' ? 'page' : undefined" @click="$emit('showCatalog')">Home</a>
           <a href="/catalog/" :class="{ active: page === 'catalog' }" :aria-current="page === 'catalog' ? 'page' : undefined" @click="$emit('showCatalog')">Catalog</a>
           <a href="/request/" :class="{ active: page === 'request' }" :aria-current="page === 'request' ? 'page' : undefined" @click="$emit('showCatalog')">Request a song</a>
-          <a v-if="user?.email === 'me@karthickshiva.dev'" href="/#requests-admin" @click="$emit('showCatalog')">Song requests</a>
+          <a v-if="user?.email === requestAdminEmail" href="/#requests-admin" @click="$emit('showCatalog')">Song requests</a>
           <a v-if="user" href="/#my-songs" :class="{ active: mySongsActive }" :aria-current="page === 'my-songs' ? 'page' : undefined" @click="$emit('showCatalog')">My songs</a>
           <a href="/#submit" :class="{ active: page === 'submit' }" :aria-current="page === 'submit' ? 'page' : undefined" @click="$emit('showCatalog')">Submit a song</a>
           <a v-if="!user" href="/#login" :class="{ active: page === 'login' }" :aria-current="page === 'login' ? 'page' : undefined" @click="$emit('showCatalog')">Login</a>

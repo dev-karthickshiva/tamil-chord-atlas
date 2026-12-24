@@ -14,3 +14,6 @@ dist/
 .dev.vars.*
 
 /output/instagram-reels/
+
+# Generated video exports (keep source artwork and HTML tracked)
+/output/instagram-post/**/*.mp4

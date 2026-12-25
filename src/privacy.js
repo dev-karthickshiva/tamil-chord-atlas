@@ -30,7 +30,7 @@ export const privacyPolicy = {
     {
       id: 'storage', title: 'Cookies and storage on your device',
       paragraphs: [
-        'The site and its providers use cookies and similar technologies, including browser local storage, IndexedDB, and service-worker caches. These support sign-in, remember your theme, and save the app, catalog, and recently viewed public chord sheets for offline reading.',
+        'The site and its providers use cookies and similar technologies, including browser local storage, IndexedDB, and service-worker caches. These support sign-in, remember your theme, and save the app, catalog, and recently viewed public chord sheets for offline reading. If you save a song draft, it stays in that browser until you submit it, replace it, or clear the site’s data.',
         'Google Analytics and advertising services may also use cookies or other identifiers for measurement and advertising. You can manage or clear cookies and site data in your browser. Clearing site data may sign you out and remove preferences and offline copies; blocking storage may affect some features.',
       ],
     },

@@ -157,7 +157,7 @@ function showCatalog() { menuOpen.value = false }
       <p v-if="updateReady">An update is ready. <span v-if="editorOpen">Finish your changes before updating.</span><button v-else type="button" @click="applyUpdate">Update now</button></p>
     </div>
 
-    <SubmitSong v-if="page === 'submit'" />
+    <SubmitSong v-if="page === 'submit'" :key="user?.uid" :user="user" :checking="checkingAuth" @dirty="editDirty = $event" />
     <MySongs v-else-if="page === 'my-songs'" :user="user" :checking="checkingAuth" :notice="notice" />
     <EditSong v-else-if="page.startsWith('edit/')" :key="`${page}-${user?.uid || ''}`" :song-id="page.slice(5)" :user="user" :checking="checkingAuth" @dirty="editDirty = $event" @saved="songSaved" />
     <LoginPage v-else-if="page === 'login'" />

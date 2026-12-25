@@ -1,5 +1,5 @@
 import { catalogQuery } from './catalogQuery.js'
-import { collection, doc, getDoc, getDocFromServer, updateDoc, deleteDoc, deleteField, where, onSnapshot, orderBy, query, serverTimestamp, setDoc } from 'firebase/firestore'
+import { collection, doc, getDoc, getDocFromServer, updateDoc, deleteDoc, deleteField, where, onSnapshot, orderBy, query, runTransaction, serverTimestamp, setDoc } from 'firebase/firestore'
 import { db, auth } from './firebase'
 import { cacheSong, getCachedSong, removeCachedSong } from './publicSongCache'
 
@@ -8,11 +8,35 @@ function requireOnline() {
 }
 
 export function newSongReference() { return doc(collection(db, 'songs')) }
-export async function saveSong(reference, sheet) {
+export async function saveSong(reference, sheet, draftRevision) {
   requireOnline()
   const user = auth.currentUser
   if (!user) throw new Error('Sign in to submit a song.')
-  await setDoc(reference, { ...sheet, submittedBy: user.uid, submittedAt: serverTimestamp() })
+  const song = { ...sheet, submittedBy: user.uid, submittedAt: serverTimestamp() }
+  if (!draftRevision) {
+    await setDoc(reference, song)
+    return
+  }
+  const draftRef = doc(db, 'songDrafts', user.uid)
+  await runTransaction(db, async transaction => {
+    const draft = await transaction.get(draftRef)
+    transaction.set(reference, song)
+    // A newer save from another device belongs to the other editing session.
+    if (draft.data()?.revision === draftRevision) transaction.delete(draftRef)
+  })
+}
+
+export async function loadSongDraft(uid) {
+  requireOnline()
+  const snapshot = await getDocFromServer(doc(db, 'songDrafts', uid))
+  return snapshot.data() ?? null
+}
+
+export async function saveSongDraft(uid, draft) {
+  requireOnline()
+  const revision = crypto.randomUUID()
+  await setDoc(doc(db, 'songDrafts', uid), { ...draft, revision })
+  return revision
 }
 export function subscribeSongs(onSongs, onError) {
   return onSnapshot(catalogQuery(db), { includeMetadataChanges: true }, snapshot => {

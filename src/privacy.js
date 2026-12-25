@@ -11,7 +11,7 @@ export const privacyPolicy = {
       id: 'information', title: 'Information you provide',
       paragraphs: [
         'You can browse public chord sheets without an account. If you sign in, Google Firebase Authentication processes your email address, password, account identifier, and sign-in information to authenticate you and maintain your session.',
-        'When you contribute or edit a song, we store the sheet, song details, submission time, and the account identifier associated with the contribution. Song sheets and their details are public and may appear in search engines. Avoid including personal information in a sheet or footnote.',
+        'When you save a song draft, we store it in Google Firebase under your account so you can continue it on another device. Saved drafts are kept private. When you submit or edit a song, we store the sheet, song details, submission time, and the account identifier associated with the contribution. Published song sheets and their details are public and may appear in search engines. Avoid including personal information in a sheet or footnote.',
         'Song requests include the song title, optional film or album, optional email address, and submission time. We use these details to review requests and, if you provide an email address, to contact you about your request. Request email addresses are available to the site administrator and are not published in the catalog.',
       ],
     },
@@ -30,7 +30,7 @@ export const privacyPolicy = {
     {
       id: 'storage', title: 'Cookies and storage on your device',
       paragraphs: [
-        'The site and its providers use cookies and similar technologies, including browser local storage, IndexedDB, and service-worker caches. These support sign-in, remember your theme, and save the app, catalog, and recently viewed public chord sheets for offline reading. If you save a song draft, it stays in that browser until you submit it, replace it, or clear the site’s data.',
+        'The site and its providers use cookies and similar technologies, including browser local storage, IndexedDB, and service-worker caches. These support sign-in, remember your theme, and save the app, catalog, and recently viewed public chord sheets for offline reading. Drafts from earlier versions may still be stored in your browser until you save them to your account, submit them, or clear the site’s data.',
         'Google Analytics and advertising services may also use cookies or other identifiers for measurement and advertising. You can manage or clear cookies and site data in your browser. Clearing site data may sign you out and remove preferences and offline copies; blocking storage may affect some features.',
       ],
     },

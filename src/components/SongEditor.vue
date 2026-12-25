@@ -9,6 +9,7 @@ const props = defineProps({
   initialSheet: { type: Object, default: null },
   draft: { type: Object, default: null },
   draftStatus: { type: String, default: '' },
+  draftSaving: Boolean,
   saving: Boolean,
   saveError: { type: String, default: '' },
   submitLabel: { type: String, default: 'Submit song' },
@@ -36,8 +37,12 @@ const error = shallowRef('')
 const maxLength = schema.properties.content.maxLength
 const example = '[C]மழையின் [G]ஓசை\n[Am]A melody [F]begins'
 const snapshot = computed(() => ({ ...details, content: content.value, keyOverridden: keyOverridden.value }))
-const baseline = JSON.stringify(snapshot.value)
-const dirty = computed(() => JSON.stringify(snapshot.value) !== (props.draft ? JSON.stringify(props.draft) : baseline))
+const baseline = snapshot.value
+const dirty = computed(() => {
+  const saved = props.draft ?? baseline
+  return Object.entries(snapshot.value).some(([name, value]) => value !== saved[name])
+})
+const busy = computed(() => props.saving || props.draftSaving)
 watch(dirty, value => emit('dirty', value), { flush: 'sync' })
 
 function clearFeedback() {
@@ -61,7 +66,7 @@ function downloadSheet() {
   status.value = 'Song sheet download started.'
 }
 function submit() {
-  if (props.saving) return
+  if (busy.value) return
   clearFeedback()
   try { emit('submit', makeSheet({ ...details, key: displayedKey.value }, content.value)) }
   catch (failure) { error.value = failure.message }
@@ -76,7 +81,7 @@ function saveDraft() {
 <template>
     <div class="submission-layout">
       <form class="submission-form" @submit.prevent="submit" @input="clearFeedback">
-        <fieldset :disabled="saving" class="submission-fields">
+        <fieldset :disabled="busy" class="submission-fields">
         <section aria-labelledby="song-details">
           <h2 id="song-details">Song details</h2>
           <div class="fields">
@@ -103,9 +108,10 @@ function saveDraft() {
         <p v-if="status" class="feedback" role="status">{{ status }}</p>
         <p v-if="draftStatus" class="feedback" role="status">{{ draftStatus }}</p>
         <p v-if="saving" class="feedback" role="status">Saving your song… Keep this page open until it finishes.</p>
-        <button class="download" type="submit" :disabled="saving">{{ saving ? 'Saving…' : submitLabel }}</button>
-        <button v-if="!editing" class="download secondary" type="button" :disabled="saving" @click="saveDraft">Save Draft</button>
-        <button class="download secondary" type="button" :disabled="saving" @click="downloadSheet">Download song sheet ↓</button>
+        <p v-if="draftSaving" class="feedback" role="status">Saving your draft…</p>
+        <button class="download" type="submit" :disabled="busy">{{ saving ? 'Saving…' : submitLabel }}</button>
+        <button v-if="!editing" class="download secondary" type="button" :disabled="busy" @click="saveDraft">Save Draft</button>
+        <button class="download secondary" type="button" :disabled="busy" @click="downloadSheet">Download song sheet ↓</button>
         <a v-if="editing" class="cancel-link" href="#my-songs">Cancel</a>
       </form>
       <aside class="submission-aside">

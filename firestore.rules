@@ -5,7 +5,12 @@ service cloud.firestore {
     // Required strings: title (1..150), film/composer (0..150),
     // key (0..20), content (1..40000), format ('inline-chords').
     // version: 1; submittedBy: authenticated UID; submittedAt: server time.
+    // songDrafts/{uid}: private draft owned by the authenticated UID in its path.
+    // Required strings: title/film/composer (0..150), key (0..20),
+    // footnote (0..2000), content (0..40000), revision (UUIDv4).
+    // Required boolean: keyOverridden. A change to the draft requires a new revision.
     function isAuthenticated() { return request.auth != null; }
+    function isOwner(uid) { return isAuthenticated() && request.auth.uid == uid; }
     function validString(data, field, maximum) {
       return data[field] is string && data[field].size() <= maximum;
     }
@@ -25,6 +30,19 @@ service cloud.firestore {
         && data.submittedBy is string
         && data.submittedAt is timestamp;
     }
+    function isValidSongDraft(data) {
+      let fields = ['title', 'film', 'composer', 'key', 'footnote', 'content', 'keyOverridden', 'revision'];
+      return data.keys().hasAll(fields) && data.keys().hasOnly(fields)
+        && validString(data, 'title', 150)
+        && validString(data, 'film', 150)
+        && validString(data, 'composer', 150)
+        && validString(data, 'key', 20)
+        && validString(data, 'footnote', 2000)
+        && validString(data, 'content', 40000)
+        && data.keyOverridden is bool
+        && validString(data, 'revision', 36)
+        && data.revision.matches('^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$');
+    }
     match /songs/{songId} {
       allow read: if true;
       allow create: if isAuthenticated() && isValidSong(request.resource.data)
@@ -35,6 +53,12 @@ service cloud.firestore {
         && request.resource.data.submittedBy == resource.data.submittedBy
         && request.resource.data.submittedAt == resource.data.submittedAt;
       allow delete: if isAuthenticated() && resource.data.submittedBy == request.auth.uid;
+    }
+    match /songDrafts/{uid} {
+      allow get, delete: if isOwner(uid);
+      allow create: if isOwner(uid) && isValidSongDraft(request.resource.data);
+      allow update: if isOwner(uid) && isValidSongDraft(request.resource.data)
+        && (request.resource.data.revision != resource.data.revision || request.resource.data == resource.data);
     }
     match /songRequests/{requestId} {
       allow read: if isAuthenticated() && request.auth.token.email_verified == true

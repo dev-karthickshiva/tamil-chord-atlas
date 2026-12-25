@@ -1,51 +1,92 @@
 <script setup>
 import MusicLoader from '../components/MusicLoader.vue'
 import { ArrowUpRight, Music2, Sparkles } from '@lucide/vue'
-import { onUnmounted, shallowRef } from 'vue'
+import { onMounted, onUnmounted, shallowRef } from 'vue'
 import SongEditor from '../components/SongEditor.vue'
 import BulkSongUpload from '../components/BulkSongUpload.vue'
-import { newSongReference, saveSong } from '../services/songs'
+import { loadSongDraft, newSongReference, saveSong, saveSongDraft } from '../services/songs'
 
 const props = defineProps({ user: { type: Object, default: null }, checking: Boolean })
 const emit = defineEmits(['dirty'])
-const draftKey = props.user ? `atlas:song-draft:${props.user.uid}` : null
+const uid = props.user?.uid
+const legacyKey = `atlas:song-draft:${uid}`
 const draft = shallowRef(null)
-let savedDraft
-if (draftKey) {
+let draftRevision
+let legacySnapshot
+
+function readBrowserDraft() {
   try {
-    const stored = localStorage.getItem(draftKey)
+    const stored = localStorage.getItem(legacyKey)
     const parsed = JSON.parse(stored)
     if (parsed && typeof parsed.keyOverridden === 'boolean' &&
       ['title', 'film', 'composer', 'key', 'footnote', 'content'].every(field => typeof parsed[field] === 'string')) {
-      draft.value = parsed
-      savedDraft = stored
+      legacySnapshot = stored
+      return parsed
     }
-  } catch { /* The editor is still usable when browser storage is unavailable. */ }
+  } catch { /* Browser storage is only needed for drafts saved in earlier versions. */ }
+  return null
 }
 
+function removeBrowserDraft() {
+  try {
+    if (legacySnapshot && localStorage.getItem(legacyKey) === legacySnapshot) localStorage.removeItem(legacyKey)
+  } catch { /* The cloud save has already completed. */ }
+  legacySnapshot = undefined
+}
+
+const loadingDraft = shallowRef(!!uid)
+const loadError = shallowRef(false)
 const saving = shallowRef(false)
+const draftSaving = shallowRef(false)
 const status = shallowRef('')
 const error = shallowRef('')
-const draftStatus = shallowRef(draft.value ? 'Draft restored from this browser.' : '')
+const draftStatus = shallowRef('')
 const editorVersion = shallowRef(0)
 let pendingReference
 let mounted = true
 onUnmounted(() => { mounted = false })
 
-function saveDraft(snapshot) {
-  if (saving.value || !draftKey) return
+async function restoreDraft() {
+  loadingDraft.value = true
+  loadError.value = false
+  try {
+    const cloud = await loadSongDraft(uid)
+    if (!mounted) return
+    const local = readBrowserDraft()
+    if (local) {
+      draft.value = local
+      draftStatus.value = cloud
+        ? 'Browser draft restored. Save Draft will replace the draft saved to your account.'
+        : 'Browser draft restored. Select Save Draft to save it to your account.'
+    } else if (cloud) {
+      draftRevision = cloud.revision
+      draft.value = cloud
+      draftStatus.value = 'Draft restored from your account.'
+    }
+  } catch {
+    loadError.value = true
+  } finally {
+    loadingDraft.value = false
+  }
+}
+onMounted(() => { if (uid) void restoreDraft() })
+
+async function saveDraft(snapshot) {
+  if (saving.value || draftSaving.value) return
+  draftSaving.value = true
   status.value = ''
   error.value = ''
+  draftStatus.value = ''
   try {
-    const serialized = JSON.stringify(snapshot)
-    localStorage.setItem(draftKey, serialized)
-    savedDraft = serialized
+    draftRevision = await saveSongDraft(uid, snapshot)
+    removeBrowserDraft()
     draft.value = snapshot
-    draftStatus.value = 'Draft saved in this browser.'
-    emit('dirty', false)
+    draftStatus.value = 'Draft saved to your account.'
+    if (mounted) emit('dirty', false)
   } catch {
-    draftStatus.value = ''
-    error.value = 'Unable to save the draft in this browser. Your changes are still in the editor.'
+    error.value = 'Unable to save your draft. Check your connection and try again. Your changes are still in the editor.'
+  } finally {
+    draftSaving.value = false
   }
 }
 
@@ -55,14 +96,14 @@ function editorDirty(dirty) {
 }
 
 async function submitSong(sheet) {
-  if (saving.value) return
+  if (saving.value || draftSaving.value) return
   saving.value = true
   status.value = ''
   error.value = ''
   draftStatus.value = ''
   pendingReference ||= newSongReference()
   try {
-    await saveSong(pendingReference, sheet)
+    await saveSong(pendingReference, sheet, draftRevision)
   } catch (failure) {
     error.value = failure.code === 'permission-denied'
       ? 'Unable to submit. Sign in again and check your song details.'
@@ -70,13 +111,9 @@ async function submitSong(sheet) {
     saving.value = false
     return
   }
-  try {
-    if (savedDraft && localStorage.getItem(draftKey) === savedDraft) localStorage.removeItem(draftKey)
-  } catch {
-    draftStatus.value = 'The saved draft could not be removed from this browser.'
-  }
+  removeBrowserDraft()
   draft.value = null
-  savedDraft = undefined
+  draftRevision = undefined
   pendingReference = undefined
   editorVersion.value++
   saving.value = false
@@ -113,7 +150,13 @@ async function submitSong(sheet) {
     </div>
     <template v-else>
       <p v-if="status" role="status">{{ status }} <a href="#my-songs">View my songs →</a></p>
-      <SongEditor :key="editorVersion" :draft="draft" :saving="saving" :save-error="error" :draft-status="draftStatus"
+      <MusicLoader v-if="loadingDraft">Loading your draft…</MusicLoader>
+      <div v-else-if="loadError" class="empty-state" role="alert">
+        <p>Unable to load your draft. Check your connection and try again.</p>
+        <button type="button" @click="restoreDraft">Try again</button>
+      </div>
+      <SongEditor v-else :key="editorVersion" :draft="draft" :saving="saving" :save-error="error"
+        :draft-status="draftStatus" :draft-saving="draftSaving"
         @submit="submitSong" @save-draft="saveDraft" @dirty="editorDirty" />
       <BulkSongUpload :key="user.uid" :uid="user.uid" />
     </template>

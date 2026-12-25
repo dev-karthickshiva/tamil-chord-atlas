@@ -1,8 +1,9 @@
 import assert from 'node:assert/strict'
+import { randomUUID } from 'node:crypto'
 import { after, before, test } from 'node:test'
 import { readFile } from 'node:fs/promises'
 import { initializeTestEnvironment, assertFails, assertSucceeds } from '@firebase/rules-unit-testing'
-import { collection, doc, getDocs, setDoc, updateDoc, deleteDoc, serverTimestamp, Timestamp, query, where, getDoc, orderBy, onSnapshot } from 'firebase/firestore'
+import { collection, deleteField, doc, getDocs, setDoc, updateDoc, deleteDoc, serverTimestamp, Timestamp, query, where, getDoc, orderBy, onSnapshot } from 'firebase/firestore'
 let environment
 before(async () => {
   environment = await initializeTestEnvironment({ projectId: 'demo-tamil-chord-atlas', firestore: {
@@ -12,6 +13,48 @@ before(async () => {
 after(async () => environment?.cleanup())
 const sheet = () => ({ version: 1, title: 'தமிழ்', film: '', composer: '', key: 'Am',
   format: 'inline-chords', content: '[Am]தமிழ்\n\n[C]Music', submittedBy: 'member', submittedAt: serverTimestamp() })
+const draft = () => ({ title: '', film: '', composer: '', key: '', footnote: '',
+  content: 'An unfinished line', keyOverridden: true, revision: randomUUID() })
+
+test('drafts allow incomplete sheets, and only the account owner can get or change one', async () => {
+  const owner = environment.authenticatedContext('draft-owner').firestore('catalog')
+  const other = environment.authenticatedContext('draft-other').firestore('catalog')
+  const anonymous = environment.unauthenticatedContext().firestore('catalog')
+  const ref = doc(owner, 'songDrafts', 'draft-owner')
+  const original = draft()
+  await assertFails(setDoc(doc(other, ref.path), original))
+  await assertSucceeds(setDoc(ref, original))
+  assert.deepEqual((await assertSucceeds(getDoc(ref))).data(), original)
+  for (const db of [other, anonymous]) {
+    const privateRef = doc(db, ref.path)
+    await assertFails(getDoc(privateRef))
+    await assertFails(updateDoc(privateRef, { title: 'Changed', revision: randomUUID() }))
+    await assertFails(deleteDoc(privateRef))
+  }
+  for (const db of [owner, other, anonymous]) await assertFails(getDocs(collection(db, 'songDrafts')))
+  assert.equal((await assertSucceeds(getDoc(doc(anonymous, 'songs', ref.id)))).exists(), false)
+  await assertSucceeds(updateDoc(ref, { title: 'My draft', revision: randomUUID() }))
+  await assertSucceeds(deleteDoc(ref))
+  assert.equal((await assertSucceeds(getDoc(ref))).exists(), false)
+})
+
+test('draft writes enforce field limits, types, and a new revision when content changes', async () => {
+  const db = environment.authenticatedContext('draft-validation').firestore('catalog')
+  const ref = doc(db, 'songDrafts', 'draft-validation')
+  const original = draft()
+  const invalid = [
+    { title: 'x'.repeat(151) }, { content: 'x'.repeat(40001) }, { footnote: 'x'.repeat(2001) },
+    { film: 12 }, { keyOverridden: '' }, { revision: 'invalid' }, { submittedBy: 'draft-other' },
+  ]
+  for (const change of invalid) await assertFails(setDoc(ref, { ...original, ...change }))
+  const { title, ...missingTitle } = original
+  await assertFails(setDoc(ref, missingTitle))
+  await assertSucceeds(setDoc(ref, original))
+  for (const change of invalid) await assertFails(setDoc(ref, { ...draft(), ...change }))
+  await assertFails(updateDoc(ref, { title: deleteField(), revision: randomUUID() }))
+  await assertFails(updateDoc(ref, { title: 'Changed with the same revision' }))
+  await assertSucceeds(setDoc(ref, original))
+})
 test('public catalog reads and authenticated creates; owner can edit after save', async () => {
   const db = environment.authenticatedContext('member').firestore('catalog')
   const ref = doc(db, 'songs', 'valid')

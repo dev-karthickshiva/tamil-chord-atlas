@@ -9,6 +9,7 @@ const props = defineProps({ uid: { type: String, required: true } })
 const entries = ref([])
 const busy = shallowRef(false)
 const message = shallowRef('')
+const rightsConfirmed = shallowRef(false)
 const pending = computed(() => entries.value.filter(entry => entry.sheet && entry.state !== 'Submitted'))
 const readyCount = computed(() => entries.value.filter(entry => entry.state === 'Ready').length)
 const failedCount = computed(() => entries.value.filter(entry => entry.state === 'Failed').length)
@@ -19,6 +20,7 @@ async function chooseFiles(event) {
   const files = Array.from(event.target.files)
   event.target.value = ''
   if (!files.length) return
+  rightsConfirmed.value = false
   busy.value = true
   message.value = ''
   const added = []
@@ -39,7 +41,7 @@ async function chooseFiles(event) {
   busy.value = false
 }
 async function submitAll() {
-  if (busy.value) return
+  if (busy.value || !rightsConfirmed.value) return
   busy.value = true
   message.value = ''
   for (const entry of pending.value) {
@@ -107,14 +109,18 @@ async function submitAll() {
     </div>
 
     <p v-if="message" class="message" role="status">{{ message }}</p>
+    <label v-if="pending.length" class="rights-check"><input type="checkbox" v-model="rightsConfirmed" :disabled="busy" /> <span>I confirm I have the right to publish all selected sheets. <a href="/copyright/" target="_blank" rel="noopener">Copyright policy</a></span></label>
     <div class="bulk-footer">
       <p>Need a song sheet? Use the editor below and choose <strong>Download song sheet</strong>.</p>
-      <button class="submit" type="button" :disabled="busy || !pending.length" @click="submitAll">{{ busy ? 'Please wait…' : `Submit ${pending.length} ${pending.length === 1 ? 'song' : 'songs'}` }} <ArrowRight :size="16" aria-hidden="true" /></button>
+      <button class="submit" type="button" :disabled="busy || !pending.length || !rightsConfirmed" @click="submitAll">{{ busy ? 'Please wait…' : `Submit ${pending.length} ${pending.length === 1 ? 'song' : 'songs'}` }} <ArrowRight :size="16" aria-hidden="true" /></button>
     </div>
   </section>
 </template>
 
 <style scoped>
+.rights-check { display: flex; align-items: flex-start; gap: 9px; line-height: 1.6; font-size: 13px; margin-top: 20px; }
+.rights-check input { flex-shrink: 0; margin-top: 4px; }
+.rights-check a { text-decoration: underline; }
 .bulk { max-width: 880px; background: #fff; border: 1px solid #dce2d8; padding: clamp(20px, 3vw, 36px); margin-bottom: 32px; }
 .bulk-intro { display: flex; justify-content: space-between; gap: 20px; align-items: flex-start; }
 .eyebrow { margin: 0 0 10px; color: #667b69; font-size: 10px; font-weight: 700; letter-spacing: .14em; }

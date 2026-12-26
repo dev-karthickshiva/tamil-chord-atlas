@@ -12,6 +12,7 @@ defineEmits(['showCatalog', 'toggleTheme', 'toggleMenu'])
         <nav id="navigation" :class="{ open: menuOpen }" aria-label="Main navigation">
           <a href="/" :class="{ active: page === 'home' }" :aria-current="page === 'home' ? 'page' : undefined" @click="$emit('showCatalog')">Home</a>
           <a href="/catalog/" :class="{ active: page === 'catalog' }" :aria-current="page === 'catalog' ? 'page' : undefined" @click="$emit('showCatalog')">Catalog</a>
+          <a href="/learn/" :class="{ active: page === 'learn' }" :aria-current="page === 'learn' ? 'page' : undefined">Learn</a>
           <a href="/request/" :class="{ active: page === 'request' }" :aria-current="page === 'request' ? 'page' : undefined" @click="$emit('showCatalog')">Request a song</a>
           <a v-if="user?.email === requestAdminEmail" href="/#requests-admin" @click="$emit('showCatalog')">Song requests</a>
           <a v-if="user" href="/#my-songs" :class="{ active: mySongsActive }" :aria-current="page === 'my-songs' ? 'page' : undefined" @click="$emit('showCatalog')">My songs</a>

@@ -149,6 +149,7 @@ async function submitSong(sheet) {
       </aside>
     </div>
     <template v-else>
+      <p class="contribution-notice">Publish only material you have the right to share. Credit alone does not give permission to republish copyrighted lyrics or arrangements. <a href="/terms/">Contribution guidelines</a> · <a href="/copyright/">Copyright policy</a></p>
       <p v-if="status" role="status">{{ status }} <a href="#my-songs">View my songs →</a></p>
       <MusicLoader v-if="loadingDraft">Loading your draft…</MusicLoader>
       <div v-else-if="loadError" class="empty-state" role="alert">
@@ -164,6 +165,8 @@ async function submitSong(sheet) {
 </template>
 
 <style scoped>
+.contribution-notice { padding: 14px; border: 1px solid #a5b5a3; line-height: 1.65; margin-bottom: 16px; }
+.contribution-notice a { text-decoration: underline; }
 .access-layout { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 32px; max-width: 880px; padding-bottom: 80px; align-items: start; }
 .access-card { background: #fff; border: 1px solid #dce2d8; padding: clamp(24px, 4vw, 42px); }
 .access-card h2, .access-note h2 { font: 400 30px/1.2 'Lora', Georgia, serif; margin: 18px 0; }

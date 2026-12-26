@@ -1,8 +1,9 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
-import { publicPageHtml, headHtml, metadata, origin, songPath, songDetailsHtml, llmsText, privacyPolicyHtml, escapeHtml } from '../src/seo.js'
+import { publicPageHtml, headHtml, metadata, origin, songPath, songDetailsHtml, llmsText, privacyPolicyHtml, editorialPageHtml, escapeHtml } from '../src/seo.js'
 import { privacyPolicy } from '../src/privacy.js'
+import { editorialPages, guides } from '../src/editorial.js'
 
 test('public discovery text uses labeled, escaped public facts', () => {
   const details = songDetailsHtml({ film: '<Film>', composer: 'Composer', key: 'Am', submittedBy: 'private-id' })
@@ -51,11 +52,11 @@ test('startup status stays separate from crawlable public content', () => {
   const page = publicPageHtml(template, body, null, 'catalog')
   assert.match(page, /id="startup"[^>]+role="status"[^>]+data-nosnippet/)
   assert.ok(page.includes(`<div id="app"><main class="snapshot">${body}</main>`))
-  assert.match(page, /<footer class="snapshot"><a href="\/privacy\/">Privacy policy<\/a><\/footer>/)
+  assert.match(page, /<footer class="snapshot">.*<a href="\/privacy\/">Privacy policy<\/a>.*<\/footer>/s)
   assert.ok(page.includes(headHtml(null, 'catalog')))
 })
 
-test('generated public pages retain one async AdSense loader and matching authorized seller', () => {
+test('public pages retain verification and authorized seller without requesting ads before eligibility', () => {
   const template = readFileSync(new URL('../index.html', import.meta.url), 'utf8')
   const publisher = template.match(/name="google-adsense-account" content="ca-(pub-\d+)"/)[1]
   assert.equal(readFileSync(new URL('../public/ads.txt', import.meta.url), 'utf8').trim(),
@@ -63,8 +64,8 @@ test('generated public pages retain one async AdSense loader and matching author
   for (const [song, view] of [[null, undefined], [null, 'catalog'], [null, 'request'], [null, 'privacy'], [{ id: 'abc', title: 'Song' }, undefined]]) {
     const page = publicPageHtml(template, '<h1>Public content</h1>', song, view)
     const head = page.split('</head>')[0]
-    assert.equal((head.match(/pagead\/js\/adsbygoogle\.js/g) || []).length, 1)
-    assert.ok(head.includes(`<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-${publisher}" crossorigin="anonymous"></script>`))
+    assert.equal((head.match(/pagead\/js\/adsbygoogle\.js/g) || []).length, 0)
+    assert.ok(head.includes(`<meta name="google-adsense-account" content="ca-${publisher}">`))
     assert.ok(page.includes('<h1>Public content</h1>'))
     assert.ok(page.includes(headHtml(song, view)))
   }
@@ -106,5 +107,21 @@ test('public metadata consistently uses the product name', () => {
     assert.equal(page.schema.name, page.title)
     assert.match(headHtml(song, view), /Tamil Chord Atlas/)
     assert.doesNotMatch(headHtml(song, view), /Tamil Chords Atlas/)
+  }
+})
+
+test('all editorial pages have unique crawlable metadata, content and navigation', () => {
+  const template = readFileSync(new URL('../index.html', import.meta.url), 'utf8')
+  assert.equal(new Set(editorialPages.map(p => p.path)).size, editorialPages.length)
+  assert.equal(guides.length, 5)
+  for (const article of editorialPages) {
+    const page = metadata(null, article.id)
+    assert.equal(page.url, origin + article.path)
+    assert.equal(page.title, article.title + ' | Tamil Chord Atlas')
+    const html = publicPageHtml(template, editorialPageHtml(article), null, article.id)
+    assert.ok(html.includes('<h1>' + escapeHtml(article.title) + '</h1>'))
+    assert.ok(html.includes('href="/learn/"'))
+    assert.doesNotMatch(html, /name="robots" content="noindex"/)
+    assert.doesNotMatch(html, /pagead\/js\/adsbygoogle\.js/)
   }
 })

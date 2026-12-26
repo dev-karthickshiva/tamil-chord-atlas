@@ -1,10 +1,11 @@
 <script setup>
 import { ArrowUp, Heart } from '@lucide/vue'
 import { privacyPolicy } from '../privacy.js'
+import { editorialLinks } from '../editorial.js'
 defineEmits(['showCatalog'])
 </script>
 <template>
-    <footer><div class="wrap footer-inner"><a class="brand" href="/" @click="$emit('showCatalog')"><span class="brand-mark">த<span>✦</span></span><span class="brand-text">TAMIL CHORD<strong>ATLAS</strong></span></a><p>For the love of Tamil music. <Heart :size="14" aria-hidden="true" /></p><div class="footer-links"><a :href="privacyPolicy.path">Privacy policy</a><a href="#top">BACK TO TOP <ArrowUp :size="14" aria-hidden="true" /></a></div></div></footer>
+    <footer><div class="wrap footer-inner"><a class="brand" href="/" @click="$emit('showCatalog')"><span class="brand-mark">த<span>✦</span></span><span class="brand-text">TAMIL CHORD<strong>ATLAS</strong></span></a><p>For the love of Tamil music. <Heart :size="14" aria-hidden="true" /></p><div class="footer-links"><a v-for="link in editorialLinks" :key="link.href" :href="link.href">{{ link.label }}</a><a :href="privacyPolicy.path">Privacy policy</a><a href="#top">BACK TO TOP <ArrowUp :size="14" aria-hidden="true" /></a></div></div></footer>
 </template>
 
 <style scoped>

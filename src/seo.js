@@ -1,4 +1,5 @@
 import { privacyPolicy } from './privacy.js'
+import { editorialById, editorialLinks } from './editorial.js'
 
 export const origin = 'https://tamilchordatlas.in'
 export const songPath = id => `/songs/${encodeURIComponent(id)}/`
@@ -13,14 +14,15 @@ export function songDetailsHtml(song) {
 export const llmsText = () => `# Tamil Chord Atlas\n\n> Tamil song chords and lyrics, searchable by title, film, composer, or key.\n\n- [Home](${origin}/): Find Tamil song chord sheets.\n- [Catalog](${origin}/catalog/): Browse public songs.\n- [Sitemap](${origin}/sitemap.xml): Discover public pages.\n`
 
 export function metadata(song, view = 'home') {
-  const name = song ? song.title : view === 'privacy' ? privacyPolicy.title : view === 'catalog' ? 'Browse Tamil Song Chords & Lyrics' : view === 'request' ? 'Request Tamil Song Chords' : 'Tamil Song Chords & Lyrics'
+  const editorial = editorialById[view]
+  const name = song ? song.title : editorial ? editorial.title : view === 'privacy' ? privacyPolicy.title : view === 'catalog' ? 'Browse Tamil Song Chords & Lyrics' : view === 'request' ? 'Request Tamil Song Chords' : 'Tamil Song Chords & Lyrics'
   const title = `${name}${song ? ' Chords & Lyrics' : ''} | Tamil Chord Atlas`
   const description = song
     ? [`Play ${name} with chords and lyrics.`, song.film, song.composer, song.key && `Key of ${song.key}`].filter(Boolean).join(' · ')
-    : view === 'privacy' ? privacyPolicy.summary : view === 'request' ? 'Request a Tamil song chord sheet or find it in the Tamil Chord Atlas catalog.' : 'Find Tamil song chords and lyrics by title, film, composer or key. Browse the collection and play along with chord sheets in Tamil and English.'
-  const url = origin + (song ? songPath(song.id) : view === 'privacy' ? privacyPolicy.path : view === 'catalog' ? '/catalog/' : view === 'request' ? '/request/' : '/')
+    : editorial ? editorial.summary : view === 'privacy' ? privacyPolicy.summary : view === 'request' ? 'Request a Tamil song chord sheet or find it in the Tamil Chord Atlas catalog.' : 'Find Tamil song chords and lyrics by title, film, composer or key. Browse the collection and play along with chord sheets in Tamil and English.'
+  const url = origin + (song ? songPath(song.id) : editorial ? editorial.path : view === 'privacy' ? privacyPolicy.path : view === 'catalog' ? '/catalog/' : view === 'request' ? '/request/' : '/')
   const schema = {
-    '@context': 'https://schema.org', '@type': song || ['request', 'privacy'].includes(view) ? 'WebPage' : 'CollectionPage',
+    '@context': 'https://schema.org', '@type': song || editorial || ['request', 'privacy'].includes(view) ? 'WebPage' : 'CollectionPage',
     name: title, description, url,
     isPartOf: { '@type': 'WebSite', name: 'Tamil Chord Atlas', url: origin + '/' },
     ...(!song && view === 'privacy' && { dateModified: privacyPolicy.updated }),
@@ -56,7 +58,7 @@ export function publicPageHtml(template, body, song, view) {
     throw new Error('Missing SEO template markers')
   }
   return template.replace('<!--seo-->', () => headHtml(song, view))
-    .replace('<div id="app"></div>', () => `<div id="app"><main class="snapshot">${body}</main><footer class="snapshot"><a href="${privacyPolicy.path}">Privacy policy</a></footer></div>`)
+    .replace('<div id="app"></div>', () => `<div id="app"><main class="snapshot">${body}</main><footer class="snapshot"><nav aria-label="Site information">${editorialLinks.map(link => `<a href="${escapeHtml(link.href)}">${escapeHtml(link.label)}</a>`).join(' · ')} · <a href="${privacyPolicy.path}">Privacy policy</a></nav></footer></div>`)
 }
 export function privacyPolicyHtml() {
   return `<h1>${escapeHtml(privacyPolicy.title)}</h1>
@@ -67,4 +69,8 @@ export function privacyPolicyHtml() {
       ${section.paragraphs.map(paragraph => `<p>${escapeHtml(paragraph)}</p>`).join('\n')}
       ${section.links ? `<ul>${section.links.map(link => `<li><a href="${escapeHtml(link.href)}">${escapeHtml(link.label)}</a></li>`).join('')}</ul>` : ''}
     </section>`).join('\n')}`
+}
+
+export function editorialPageHtml(page) {
+  return `<h1>${escapeHtml(page.title)}</h1><p>${escapeHtml(page.summary)}</p>${page.sections.map(section => `<section><h2>${escapeHtml(section.title)}</h2>${section.paragraphs.map(p => `<p>${escapeHtml(p)}</p>`).join('')}${section.links ? `<ul>${section.links.map(link => `<li><a href="${escapeHtml(link.href)}">${escapeHtml(link.label)}</a></li>`).join('')}</ul>` : ''}</section>`).join('')}<a href="/learn/">All learning guides</a> · <a href="/catalog/">Browse the catalog</a>`
 }

@@ -32,6 +32,7 @@ const displayedKey = computed({
   get: () => keyOverridden.value || props.editing ? details.key : estimatedKey.value,
   set: value => { details.key = value; keyOverridden.value = true },
 })
+const rightsConfirmed = shallowRef(false)
 const status = shallowRef('')
 const error = shallowRef('')
 const maxLength = schema.properties.content.maxLength
@@ -44,6 +45,7 @@ const dirty = computed(() => {
 })
 const busy = computed(() => props.saving || props.draftSaving)
 watch(dirty, value => emit('dirty', value), { flush: 'sync' })
+watch(snapshot, () => { rightsConfirmed.value = false })
 
 function clearFeedback() {
   status.value = ''
@@ -68,6 +70,7 @@ function downloadSheet() {
 function submit() {
   if (busy.value) return
   clearFeedback()
+  if (!rightsConfirmed.value) { error.value = 'Confirm that you have the right to publish this sheet.'; return }
   try { emit('submit', makeSheet({ ...details, key: displayedKey.value }, content.value)) }
   catch (failure) { error.value = failure.message }
 }
@@ -109,6 +112,7 @@ function saveDraft() {
         <p v-if="draftStatus" class="feedback" role="status">{{ draftStatus }}</p>
         <p v-if="saving" class="feedback" role="status">Saving your song… Keep this page open until it finishes.</p>
         <p v-if="draftSaving" class="feedback" role="status">Saving your draft…</p>
+        <label class="rights-check"><input type="checkbox" v-model="rightsConfirmed" :disabled="busy" /> <span>I confirm I have the right to publish this material. <a href="/copyright/" target="_blank" rel="noopener">Copyright policy</a></span></label>
         <button class="download" type="submit" :disabled="busy">{{ saving ? 'Saving…' : submitLabel }}</button>
         <button v-if="!editing" class="download secondary" type="button" :disabled="busy" @click="saveDraft">Save Draft</button>
         <button class="download secondary" type="button" :disabled="busy" @click="downloadSheet">Download song sheet ↓</button>
@@ -130,6 +134,9 @@ function saveDraft() {
 </template>
 
 <style scoped>
+.rights-check { display: flex; align-items: flex-start; gap: 9px; line-height: 1.6; margin: 14px 0; font-weight: 400; }
+.rights-check input { flex-shrink: 0; margin-top: 5px; }
+.rights-check a { text-decoration: underline; }
 .submission-fields { border: 0; padding: 0; margin: 0; min-width: 0; }
 .secondary { margin: 10px 0 0 10px; }
 .cancel-link { display: inline-block; margin: 18px; font-size: 13px; }

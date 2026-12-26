@@ -1,7 +1,8 @@
 import { fetchCatalog, catalogIndex } from './catalog.js'
 import { mkdir, readFile, writeFile } from 'node:fs/promises'
-import { escapeHtml as html, publicPageHtml, origin, songPath, songDetailsHtml, llmsText, privacyPolicyHtml } from '../src/seo.js'
+import { escapeHtml as html, publicPageHtml, origin, songPath, songDetailsHtml, llmsText, privacyPolicyHtml, editorialPageHtml } from '../src/seo.js'
 import { privacyPolicy } from '../src/privacy.js'
+import { editorialPages } from '../src/editorial.js'
 import { selectFeaturedSong } from '../src/featuredSong.js'
 
 {
@@ -28,10 +29,14 @@ import { selectFeaturedSong } from '../src/featuredSong.js'
   const featuredSection = featured
     ? `<section><h2>Featured Song</h2><a href="${songPath(featured.id)}">${html(featured.title)}</a></section>`
     : ''
-  await render('/', `<h1>Tamil Song Chords &amp; Lyrics</h1><p>Find a song and play it your way.</p><a href="/catalog/">Browse all songs</a>${featuredSection}<h2>Recently added</h2><ul>${links.slice(0, 5).join('')}</ul>`)
+  await render('/', `<h1>Tamil Song Chords &amp; Lyrics</h1><p>Find a song and play it your way. Learn chord reading, guitar, keyboard, transposition, and rhythm with our original <a href="/learn/">playing guides</a>.</p><a href="/catalog/">Browse all songs</a>${featuredSection}<h2>Recently added</h2><ul>${links.slice(0, 5).join('')}</ul>`)
   await render('/catalog/', `<h1>Browse all songs</h1><ul>${links.join('')}</ul>`, null, 'catalog')
   await render('/request/', `<h1>Request Tamil song chords</h1><p>Looking for a song? Search the catalog, or request a chord sheet.</p><a href="/catalog/">Browse all songs</a>`, null, 'request')
   await render(privacyPolicy.path, privacyPolicyHtml(), null, 'privacy')
+  for (const page of editorialPages) {
+    urls.push(origin + page.path)
+    await render(page.path, editorialPageHtml(page), null, page.id)
+  }
   await writeFile('dist/catalog-index.json', JSON.stringify(catalogIndex(songs)))
   await writeFile('dist/sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">

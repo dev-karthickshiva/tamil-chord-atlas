@@ -2,8 +2,8 @@
 export const privacyPolicy = {
   path: '/privacy/',
   title: 'Privacy Policy',
-  updated: '2026-12-25',
-  updatedLabel: '25 December 2026',
+  updated: '2026-12-26',
+  updatedLabel: '26 December 2026',
   summary: 'How Tamil Chord Atlas handles account information, song requests, cookies, advertising, analytics, and your privacy choices.',
   intro: 'This policy explains how Tamil Chord Atlas handles information when you browse tamilchordatlas.in, sign in, contribute a chord sheet, or request a song.',
   sections: [
@@ -48,7 +48,7 @@ export const privacyPolicy = {
     {
       id: 'advertising', title: 'Google AdSense and advertising choices',
       paragraphs: [
-        'The site uses Google AdSense to display advertising. Third-party vendors, including Google, use cookies to serve ads based on your previous visits to this site or other websites. Google’s advertising cookies allow Google and its partners to show ads based on those visits. Other advertising vendors and networks may also place or read cookies, use web beacons, and process IP addresses or other identifiers to deliver and measure advertising and prevent fraud.',
+        'The site is applying to Google AdSense and does not currently load the AdSense advertising script. If advertising is enabled in the future, the following advertising practices may apply. Third-party vendors, including Google, use cookies to serve ads based on your previous visits to this site or other websites. Google’s advertising cookies allow Google and its partners to show ads based on those visits. Other advertising vendors and networks may also place or read cookies, use web beacons, and process IP addresses or other identifiers to deliver and measure advertising and prevent fraud.',
         'You can manage or opt out of personalized advertising in Google’s My Ad Center. You can also visit AboutAds to opt out of personalized advertising from participating third-party vendors. Opting out of personalization does not necessarily stop advertisements or all advertising-related storage.',
         'Where a privacy or consent message is displayed, use its options to make your choices about cookies and data use. Your available choices and the ads shown may depend on your location, consent decisions, browser settings, and the advertising providers involved.',
       ],

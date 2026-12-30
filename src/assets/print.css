@@ -1,0 +1,23 @@
+/* Print only the visible song sheet. Other views retain normal browser printing. */
+@media print {
+  @page { margin: 14mm; }
+  html:has(.detail-page .chord-sheet),
+  body:has(.detail-page .chord-sheet) { background: white !important; color: #111 !important; }
+  .app-shell:has(.detail-page .chord-sheet) > :not(.detail-page),
+  .detail-page .back-link,
+  .detail-page .detail-sidebar,
+  .detail-page .detail-actions,
+  .detail-page .delete-error,
+  .detail-page .detail-tags,
+  .detail-page .sheet-divider { display: none !important; }
+  .detail-page.wrap { width: auto; margin: 0; padding: 0; }
+  .detail-page .detail-layout { display: block; margin: 0; }
+  .detail-page .chord-sheet {
+    background: white !important; color: #111 !important;
+    border: 0; padding: 0; min-height: 0;
+  }
+  .detail-page .chord-sheet h1 { color: #111 !important; font-size: 24pt; }
+  .detail-page .detail-meta, .detail-page .section-label, .detail-page .song-footnote {
+    color: #222 !important;
+  }
+}

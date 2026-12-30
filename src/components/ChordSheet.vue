@@ -1,15 +1,20 @@
 <script setup>
 import { computed, shallowRef, onMounted, onBeforeUnmount } from 'vue'
-import { ArrowDown, ArrowUp, Minus, Plus, RotateCcw, Type, Maximize2, Minimize2 } from '@lucide/vue'
+import { ArrowDown, ArrowUp, Minus, Plus, RotateCcw, Type, Maximize2, Minimize2, Printer } from '@lucide/vue'
 import { parseSheet, transposeChord } from '../utils/songSheet'
+import { printSheet } from '../utils/printSheet'
 const props = defineProps({ content: { type: String, required: true }, controls: Boolean })
 const sheet = shallowRef(null)
 const isFullscreen = shallowRef(false)
 const fallbackFullscreen = shallowRef(false)
 const transpose = shallowRef(0)
 const fontSize = shallowRef(100)
+const printError = shallowRef(false)
 const lines = computed(() => parseSheet(props.content).map(line => line.map(part =>
   part.chord ? { ...part, text: transposeChord(part.text, transpose.value) } : part)))
+function exportPdf() {
+  printError.value = !printSheet()
+}
 async function toggleFullscreen() {
   if (isFullscreen.value) {
     if (document.fullscreenElement === sheet.value) await document.exitFullscreen()
@@ -60,8 +65,11 @@ onBeforeUnmount(() => {
         <span class="control-value" aria-live="polite">{{ fontSize }}%</span>
         <button type="button" aria-label="Increase text size" :disabled="fontSize >= 150" @click="fontSize += 10"><Type :size="16" aria-hidden="true" /><Plus :size="11" aria-hidden="true" /></button>
       </div>
+      <button class="print-button" type="button" @click="exportPdf"><Printer :size="16" aria-hidden="true" /> Print / save PDF</button>
       <button class="fullscreen-button" type="button" @click="toggleFullscreen"><Maximize2 :size="16" aria-hidden="true" /> Full screen</button>
     </div>
+    <p v-if="printError" class="print-error" role="alert">Print is unavailable in this browser. Try another browser or device.</p>
+    <p class="print-transpose">Transpose: {{ transpose > 0 ? '+' : '' }}{{ transpose }} semitones</p>
     <button v-if="isFullscreen" class="exit-fullscreen" type="button" aria-label="Exit full screen" @click="toggleFullscreen"><Minimize2 :size="18" aria-hidden="true" /> <span>Exit full screen</span></button>
     <div class="sheet-content" :style="{ fontSize: fontSize + '%' }">
       <div v-for="(line, index) in lines" :key="index" class="sheet-line"><template
@@ -74,8 +82,10 @@ onBeforeUnmount(() => {
 .sheet-reader.is-fullscreen { position: fixed; inset: 0; z-index: 1000; overflow: auto; background: #fff; color: #26362b; padding: 72px max(24px, calc((100vw - 1000px) / 2)) 48px; }
 .sheet-reader:fullscreen { width: 100%; height: 100%; }
 :global([data-theme='dark'] .sheet-reader.is-fullscreen) { background: #243329; color: #e5ece2; }
-.fullscreen-button, .exit-fullscreen { display: inline-flex; align-items: center; gap: 8px; border: 1px solid #dce2d8; background: transparent; color: inherit; padding: 8px 10px; font-size: 12px; font-weight: 700; cursor: pointer; }
-.fullscreen-button { margin-left: auto; }
+.fullscreen-button, .exit-fullscreen, .print-button { display: inline-flex; align-items: center; gap: 8px; border: 1px solid #dce2d8; background: transparent; color: inherit; padding: 8px 10px; font-size: 12px; font-weight: 700; cursor: pointer; }
+.print-button { margin-left: auto; }
+.print-error { color: var(--action-danger); }
+.print-transpose { display: none; }
 .exit-fullscreen { position: absolute; top: 20px; right: 24px; }
 .fullscreen-button:hover, .exit-fullscreen:hover { border-color: #a76548; color: #a76548; }
 :global([data-theme='dark'] .fullscreen-button), :global([data-theme='dark'] .exit-fullscreen) { border-color: #405344; }
@@ -91,4 +101,11 @@ onBeforeUnmount(() => {
 .sheet-line strong { color: #914d34; }
 :global([data-theme='dark'] .sheet-line strong) { color: #e1a487; }
 :global([data-theme='dark'] .sheet-controls), :global([data-theme='dark'] .control-group button) { border-color: #405344; }
+@media print {
+  .sheet-controls, .exit-fullscreen, .print-error { display: none !important; }
+  .print-transpose { display: block; font-size: 10pt; color: #333; }
+  .sheet-reader.is-fullscreen { position: static; overflow: visible; padding: 0; }
+  .sheet-line { break-inside: avoid; }
+  .sheet-line strong, :global([data-theme='dark']) .sheet-line strong { color: #111; }
+}
 </style>
